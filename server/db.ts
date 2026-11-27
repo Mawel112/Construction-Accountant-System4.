@@ -7,11 +7,26 @@ import bcrypt from 'bcryptjs';
 const isServerless = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
+const customDbPath = process.env.DB_PATH?.trim();
 const bundledDataDir = path.resolve(process.cwd(), 'data');
 const bundledDbPath = path.join(bundledDataDir, 'amiisaan.db');
 
 let resolvedDbPath: string;
-if (isServerless) {
+if (customDbPath) {
+  resolvedDbPath = path.resolve(customDbPath);
+  const customDir = path.dirname(resolvedDbPath);
+  if (!fs.existsSync(customDir)) {
+    fs.mkdirSync(customDir, { recursive: true });
+  }
+  if (!fs.existsSync(resolvedDbPath) && fs.existsSync(bundledDbPath)) {
+    fs.copyFileSync(bundledDbPath, resolvedDbPath);
+    for (const suffix of ['-wal', '-shm']) {
+      if (fs.existsSync(bundledDbPath + suffix)) {
+        fs.copyFileSync(bundledDbPath + suffix, resolvedDbPath + suffix);
+      }
+    }
+  }
+} else if (isServerless) {
   resolvedDbPath = path.join(os.tmpdir(), 'amiisaan.db');
   if (!fs.existsSync(resolvedDbPath) && fs.existsSync(bundledDbPath)) {
     fs.copyFileSync(bundledDbPath, resolvedDbPath);

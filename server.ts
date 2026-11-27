@@ -1,4 +1,5 @@
 import fs from 'fs';
+import http from 'http';
 import path from 'path';
 import express from 'express';
 import dotenv from 'dotenv';
@@ -12,6 +13,7 @@ async function startServer(): Promise<void> {
   initDatabase();
 
   const app = express();
+  const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT || 3000);
 
   app.use(express.json({ limit: '10mb' }));
@@ -22,6 +24,7 @@ async function startServer(): Promise<void> {
     res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     if (req.method === 'OPTIONS') {
       res.status(204).end();
       return;
@@ -35,8 +38,12 @@ async function startServer(): Promise<void> {
   const distDir = path.resolve(process.cwd(), 'dist');
 
   if (!isProd || !fs.existsSync(distDir)) {
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: hmrDisabled ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -47,7 +54,7 @@ async function startServer(): Promise<void> {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`A-MIISAAN CONSTRUCTION CO. server running on http://0.0.0.0:${PORT}`);
   });
 }
