@@ -88,7 +88,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="no-print fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+          className="no-print fixed inset-0 z-40 bg-[rgba(15,23,42,0.5)] lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -99,14 +99,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between gap-3 px-5 py-5 border-b border-white/10">
+        <div className="flex items-center justify-between gap-3 px-5 py-5 border-b border-[rgba(255,255,255,0.12)]">
           <div className="flex items-center gap-3 min-w-0">
             <CompanyLogo src={company?.logo_url} className="w-11 h-11 bg-white" />
             <div className="min-w-0">
               <p className="text-sm font-bold tracking-tight text-white truncate">
                 {company?.company_name || 'A-MIISAAN CONSTRUCTION CO.'}
               </p>
-              <p className="text-xs text-amber-400 font-medium truncate">Accountant System</p>
+              <p className="text-xs text-[#FBBF24] font-medium truncate">Accountant System</p>
             </div>
           </div>
           <button
@@ -131,19 +131,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'bg-white/12 text-white border border-white/15'
-                      : 'text-slate-300 hover:bg-white/6 hover:text-white border border-transparent'
+                      ? 'bg-[rgba(255,255,255,0.14)] text-white border border-[rgba(255,255,255,0.18)]'
+                      : 'text-slate-300 hover:bg-[rgba(255,255,255,0.07)] hover:text-white border border-transparent'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 shrink-0 text-amber-400" />
+                <Icon className="w-4 h-4 shrink-0 text-[#FBBF24]" />
                 <span className="truncate">{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/10 space-y-2.5">
+        <div className="p-4 border-t border-[rgba(255,255,255,0.12)] space-y-2.5">
           <div className="mb-1 px-1">
             <p className="text-sm font-semibold text-white truncate">{user?.full_name}</p>
             <p className="text-xs text-slate-300 truncate">
@@ -156,7 +156,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-slate-200 bg-white/8 hover:bg-white/15 rounded-md transition-colors whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-slate-200 bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.18)] rounded-md transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -167,7 +167,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Navy Top Brand Bar (Matches Mobile App Mockup) */}
-        <header className="no-print lg:hidden bg-[#0F2342] text-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-white/10">
+        <header className="no-print lg:hidden bg-[#0F2342] text-white px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-[rgba(255,255,255,0.12)]">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <CompanyLogo src={company?.logo_url} className="w-10 h-10 bg-white rounded-xl" />
@@ -175,14 +175,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <p className="text-sm font-bold tracking-tight text-white truncate">
                   {company?.company_name || 'A-MIISAAN CONSTRUCTION CO.'}
                 </p>
-                <p className="text-xs text-amber-400 font-medium truncate">Accountant System</p>
+                <p className="text-xs text-[#FBBF24] font-medium truncate">Accountant System</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-xl border border-white/20 bg-white/8 hover:bg-white/15 text-white transition-colors"
+              className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-xl border border-[rgba(255,255,255,0.24)] bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.18)] text-white transition-colors"
               aria-label="Open navigation"
             >
               <Menu className="w-5 h-5" />
@@ -208,19 +208,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-3.5 pt-3.5 pb-24 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3 pt-3.5 pb-24 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {/* Mobile Page Title & Metadata Header */}
           <div className="no-print lg:hidden mb-3.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0F2342] truncate">{pageTitle}</h1>
-            <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-2 whitespace-nowrap">
+            <h1 className="text-[22px] leading-tight font-bold tracking-tight text-[#0F2342] truncate">{pageTitle}</h1>
+            <p className="mt-1 text-xs text-[#64748B] flex items-center gap-2 whitespace-nowrap">
               <span>
-                Currency: <strong className="font-semibold text-slate-700">{currencyLabel}</strong>
+                Currency: <strong className="font-semibold text-[#0F2342]">{currencyLabel}</strong>
               </span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-[#CBD5E1]" aria-hidden="true">
                 •
               </span>
               <span>
-                Role: <strong className="font-semibold text-slate-700">{roleLabel}</strong>
+                Role: <strong className="font-semibold text-[#0F2342]">{roleLabel}</strong>
               </span>
             </p>
           </div>
@@ -233,7 +233,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {mobileBottomTabs.length > 0 && (
         <nav
           aria-label="Mobile Quick Navigation"
-          className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,35,66,0.06)]"
+          className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF] border-t border-[#E2E8F0] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,35,66,0.06)]"
         >
           <div
             className="grid items-center h-15"
@@ -248,16 +248,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   end={item.to === '/'}
                   className={({ isActive }) =>
                     `relative flex flex-col items-center justify-center min-h-[48px] h-full gap-0.5 px-1 transition-colors ${
-                      isActive ? 'text-[#0284C7]' : 'text-slate-500 hover:text-slate-800'
+                      isActive ? 'text-[#0284C7]' : 'text-[#475569] hover:text-[#0F172A]'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#0284C7]' : 'text-slate-500'}`} />
+                      <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#0284C7]' : 'text-[#475569]'}`} />
                       <span
                         className={`text-[11px] leading-tight whitespace-nowrap ${
-                          isActive ? 'font-semibold text-[#0284C7]' : 'font-medium text-slate-600'
+                          isActive ? 'font-semibold text-[#0284C7]' : 'font-medium text-[#475569]'
                         }`}
                       >
                         {item.label}

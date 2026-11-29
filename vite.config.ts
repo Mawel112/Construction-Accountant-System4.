@@ -97,6 +97,21 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
+      // Strips CSS Color 4 'in oklab' / 'in lab' interpolation from generated gradients
+      // so Tailwind v4 gradients render in all Android WebViews & browsers.
+      {
+        name: 'compat-gradient-interpolation',
+        apply: 'build',
+        enforce: 'post',
+        generateBundle(_options, bundle): void {
+          for (const asset of Object.values(bundle)) {
+            if (asset.type === 'asset' && asset.fileName.endsWith('.css') && typeof asset.source === 'string') {
+              asset.source = asset.source
+                .replace(/\s+in\s+(?:oklab|oklch|lab|lch)\b/g, '');
+            }
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

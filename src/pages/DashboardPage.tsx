@@ -243,14 +243,14 @@ export function DashboardPage() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="relative overflow-hidden rounded-2xl sm:rounded-xl bg-gradient-to-br sm:bg-gradient-to-r from-[#0F2342] via-[#163461] to-[#1D4E89] text-white p-4 sm:p-6 shadow-sm"
+        className="hero-navy-gradient relative overflow-hidden rounded-2xl sm:rounded-xl text-white p-3.5 sm:p-6 shadow-sm"
       >
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 sm:gap-4">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-white">
               Company Financial Overview
             </h2>
-            <p className="text-xs sm:text-sm text-slate-100 mt-1 sm:mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#E2E8F0] mt-1 sm:mt-1.5 leading-relaxed">
               Live project budgets, operating expenses, supplier procurement, and net balances in USD ($).
             </p>
           </div>
@@ -260,33 +260,33 @@ export function DashboardPage() {
               type="button"
               onClick={() => void loadDashboard(true)}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[40px] py-2 text-[11px] sm:text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 min-h-[40px] py-2 text-[10.5px] sm:text-xs font-medium text-white bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.24)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
             >
-              <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
               <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
             {hasPermission('expenses') && (
               <Link
                 to="/expenses"
-                className="inline-flex items-center justify-center gap-1 px-2 sm:px-4 min-h-[40px] py-2 text-[11px] sm:text-xs font-semibold text-[#0F2342] bg-amber-400 hover:bg-amber-300 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 min-h-[40px] py-2 text-[10.5px] sm:text-xs font-semibold text-[#0F2342] bg-[#FBBF24] hover:bg-[#FCD34D] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
               >
-                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                 <span>Record Expense</span>
               </Link>
             )}
             {hasPermission('purchases') && (
               <Link
                 to="/purchases"
-                className="inline-flex items-center justify-center gap-1 px-2 sm:px-4 min-h-[40px] py-2 text-[11px] sm:text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-400 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 min-h-[40px] py-2 text-[10.5px] sm:text-xs font-semibold text-white bg-[#10B981] hover:bg-[#34D399] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
               >
-                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                 <span>Record Purchase</span>
               </Link>
             )}
             {hasPermission('reports') && (
               <Link
                 to="/reports"
-                className="col-span-full sm:col-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[40px] py-2 text-xs font-medium text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+                className="col-span-full sm:col-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[40px] py-2 text-xs font-medium text-white bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.24)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
               >
                 <span>Reports</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -304,22 +304,20 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.03 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-[#E2E8F0] border-t-4 border-t-[#0F2342] rounded-xl p-3 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
-                TOTAL PROJECTS
-              </p>
-              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-[#0F2342] font-mono tabular-nums truncate">
-                {summary.totalProjects}
-              </p>
-            </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-indigo-50 text-[#0F2342] shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-tight">
+              TOTAL PROJECTS
+            </p>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-[#EEF2FF] text-[#0F2342] shrink-0">
               <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
+          <p className="mt-1 sm:mt-1.5 text-[18px] sm:text-2xl font-bold text-[#0F2342] font-mono tabular-nums">
+            {summary.totalProjects}
+          </p>
+          <div className="mt-2.5 sm:mt-3.5 flex items-center justify-between text-[10px] sm:text-xs text-[#64748B] gap-1">
             <span className="truncate">Active &amp; planned contracts</span>
             {hasPermission('projects') && (
               <Link to="/projects" className="text-[#0F2342] font-semibold hover:underline shrink-0">
@@ -335,25 +333,23 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.06 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-[#E2E8F0] border-t-4 border-t-[#F43F5E] rounded-xl p-3 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
-                TOTAL EXPENSES
-              </p>
-              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-rose-700 font-mono tabular-nums truncate">
-                {formatUsd(summary.totalExpenses)}
-              </p>
-            </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 text-rose-600 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-tight">
+              TOTAL EXPENSES
+            </p>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-[#FFF1F2] text-[#E11D48] shrink-0">
               <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
-            <span className="truncate">{expensesShare}% of total project spend</span>
+          <p className="mt-1 sm:mt-1.5 text-[18px] sm:text-2xl font-bold text-[#E11D48] font-mono tabular-nums">
+            {formatUsd(summary.totalExpenses)}
+          </p>
+          <div className="mt-2.5 sm:mt-3.5 flex items-center justify-between text-[10px] sm:text-xs text-[#64748B] gap-1">
+            <span className="truncate">{expensesShare}% of total spend</span>
             {hasPermission('expenses') && (
-              <Link to="/expenses" className="text-rose-700 font-semibold hover:underline shrink-0">
+              <Link to="/expenses" className="text-[#E11D48] font-semibold hover:underline shrink-0">
                 Ledger
               </Link>
             )}
@@ -366,25 +362,23 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.09 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-[#E2E8F0] border-t-4 border-t-[#F59E0B] rounded-xl p-3 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
-                TOTAL PURCHASES
-              </p>
-              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-amber-700 font-mono tabular-nums truncate">
-                {summary.totalPurchases !== null ? formatUsd(totalPurchasesVal) : 'Restricted'}
-              </p>
-            </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50 text-amber-600 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-tight">
+              TOTAL PURCHASES
+            </p>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-[#FFFBEB] text-[#D97706] shrink-0">
               <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
-            <span className="truncate">{purchasesShare}% of total project spend</span>
+          <p className="mt-1 sm:mt-1.5 text-[18px] sm:text-2xl font-bold text-[#D97706] font-mono tabular-nums">
+            {summary.totalPurchases !== null ? formatUsd(totalPurchasesVal) : 'Restricted'}
+          </p>
+          <div className="mt-2.5 sm:mt-3.5 flex items-center justify-between text-[10px] sm:text-xs text-[#64748B] gap-1">
+            <span className="truncate">{purchasesShare}% of total spend</span>
             {hasPermission('purchases') && (
-              <Link to="/purchases" className="text-amber-700 font-semibold hover:underline shrink-0">
+              <Link to="/purchases" className="text-[#D97706] font-semibold hover:underline shrink-0">
                 Orders
               </Link>
             )}
@@ -397,25 +391,23 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.12 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-[#E2E8F0] border-t-4 border-t-[#0EA5E9] rounded-xl p-3 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
-                TOTAL QUOTATIONS
-              </p>
-              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-sky-700 font-mono tabular-nums truncate">
-                {summary.totalQuotations !== null ? summary.totalQuotations : '—'}
-              </p>
-            </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-sky-50 text-sky-600 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-tight">
+              TOTAL QUOTATIONS
+            </p>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-[#F0F9FF] text-[#0284C7] shrink-0">
               <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
-            <span className="truncate">Live linked project summaries</span>
+          <p className="mt-1 sm:mt-1.5 text-[18px] sm:text-2xl font-bold text-[#0284C7] font-mono tabular-nums">
+            {summary.totalQuotations !== null ? summary.totalQuotations : '—'}
+          </p>
+          <div className="mt-2.5 sm:mt-3.5 flex items-center justify-between text-[10px] sm:text-xs text-[#64748B] gap-1">
+            <span className="truncate">Live project summaries</span>
             {hasPermission('quotations') && (
-              <Link to="/quotations" className="text-sky-700 font-semibold hover:underline shrink-0">
+              <Link to="/quotations" className="text-[#0284C7] font-semibold hover:underline shrink-0">
                 Open
               </Link>
             )}
@@ -428,30 +420,28 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.15 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-[#E2E8F0] border-t-4 border-t-[#2563EB] rounded-xl p-3 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
-                TOTAL BUDGET
-              </p>
-              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-blue-700 font-mono tabular-nums truncate">
-                {formatUsd(summary.totalBudget)}
-              </p>
-            </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-tight">
+              TOTAL BUDGET
+            </p>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] shrink-0">
               <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-3 sm:mt-4">
-            <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 mb-1.5">
+          <p className="mt-1 sm:mt-1.5 text-[18px] sm:text-2xl font-bold text-[#1D4ED8] font-mono tabular-nums">
+            {formatUsd(summary.totalBudget)}
+          </p>
+          <div className="mt-2.5 sm:mt-3.5">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs text-[#64748B] mb-1.5">
               <span>Utilization</span>
-              <span className="font-mono font-semibold text-slate-800">{utilizationPct}%</span>
+              <span className="font-mono font-semibold text-[#1E293B]">{utilizationPct}%</span>
             </div>
-            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-1.5 w-full bg-[#F1F5F9] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  utilizationPct > 95 ? 'bg-red-500' : utilizationPct > 75 ? 'bg-amber-500' : 'bg-blue-600'
+                  utilizationPct > 95 ? 'bg-[#EF4444]' : utilizationPct > 75 ? 'bg-[#F59E0B]' : 'bg-[#2563EB]'
                 }`}
                 style={{ width: `${utilizationPct}%` }}
               />
@@ -465,26 +455,17 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.18 }}
           whileHover={{ y: -2 }}
-          className={`bg-white border border-slate-200 border-t-4 ${
-            summary.remainingBalance >= 0 ? 'border-t-emerald-500' : 'border-t-red-600'
-          } rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow`}
+          className={`bg-white border border-[#E2E8F0] border-t-4 ${
+            summary.remainingBalance >= 0 ? 'border-t-[#10B981]' : 'border-t-[#DC2626]'
+          } rounded-xl p-3 sm:p-5 shadow-xs hover:shadow-md transition-shadow`}
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
-                REMAINING BALANCE
-              </p>
-              <p
-                className={`mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold font-mono tabular-nums truncate ${
-                  summary.remainingBalance >= 0 ? 'text-emerald-700' : 'text-red-700'
-                }`}
-              >
-                {formatUsd(summary.remainingBalance)}
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B] leading-tight">
+              REMAINING BALANCE
+            </p>
             <div
-              className={`p-2 sm:p-2.5 rounded-lg shrink-0 ${
-                summary.remainingBalance >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+              className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${
+                summary.remainingBalance >= 0 ? 'bg-[#ECFDF5] text-[#059669]' : 'bg-[#FEF2F2] text-[#DC2626]'
               }`}
             >
               {summary.remainingBalance >= 0 ? (
@@ -494,7 +475,14 @@ export function DashboardPage() {
               )}
             </div>
           </div>
-          <div className="mt-3 sm:mt-4 text-[11px] sm:text-xs text-slate-500 font-mono truncate">
+          <p
+            className={`mt-1 sm:mt-1.5 text-[18px] sm:text-2xl font-bold font-mono tabular-nums ${
+              summary.remainingBalance >= 0 ? 'text-[#059669]' : 'text-[#DC2626]'
+            }`}
+          >
+            {formatUsd(summary.remainingBalance)}
+          </p>
+          <div className="mt-2.5 sm:mt-3.5 text-[10px] sm:text-xs text-[#64748B] font-mono truncate">
             Total Cost: {formatUsd(totalCost)}
           </div>
         </motion.div>
@@ -505,47 +493,47 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.21 }}
           whileHover={{ y: -2 }}
-          className={`bg-white border border-slate-200 border-t-4 ${
+          className={`bg-white border border-[#E2E8F0] border-t-4 ${
             !summary.hasFinancialData
-              ? 'border-t-slate-400'
+              ? 'border-t-[#94A3B8]'
               : profitLoss >= 0
-              ? 'border-t-emerald-600'
-              : 'border-t-red-600'
+              ? 'border-t-[#059669]'
+              : 'border-t-[#DC2626]'
           } rounded-xl p-3.5 sm:p-5 col-span-2 shadow-xs hover:shadow-md transition-shadow`}
         >
           <div className="flex flex-row items-center justify-between gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                 TOTAL PROFIT / LOSS (USD)
               </p>
               <p
-                className={`mt-1.5 sm:mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums truncate ${
+                className={`mt-1.5 sm:mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums ${
                   !summary.hasFinancialData
-                    ? 'text-slate-700'
+                    ? 'text-[#334155]'
                     : profitLoss >= 0
-                    ? 'text-emerald-700'
-                    : 'text-red-700'
+                    ? 'text-[#059669]'
+                    : 'text-[#DC2626]'
                 }`}
               >
                 {formatUsd(summary.hasFinancialData ? profitLoss : 0)}
               </p>
-              <p className="mt-1.5 sm:mt-2 text-[10.5px] sm:text-xs text-slate-500 leading-snug">
+              <p className="mt-1.5 sm:mt-2 text-[10.5px] sm:text-xs text-[#64748B] leading-snug">
                 Calculated as Contract Amount − Total Project Cost.
               </p>
             </div>
 
-            <div className="shrink-0 bg-slate-50/80 border border-slate-200 rounded-lg px-2.5 py-2 sm:px-4 sm:py-3 text-[11px] sm:text-xs space-y-1.5 sm:space-y-2 w-[142px] sm:w-auto sm:min-w-[220px]">
+            <div className="shrink-0 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-2 sm:px-4 sm:py-3 text-[11px] sm:text-xs space-y-1.5 sm:space-y-2 w-[140px] sm:w-auto sm:min-w-[220px]">
               <div className="flex items-center justify-between gap-2 sm:gap-4">
-                <span className="text-slate-500 truncate">Expenses Share</span>
-                <span className="font-mono font-semibold text-rose-700">{expensesShare}%</span>
+                <span className="text-[#64748B] truncate">Expenses Share</span>
+                <span className="font-mono font-semibold text-[#E11D48]">{expensesShare}%</span>
               </div>
               <div className="flex items-center justify-between gap-2 sm:gap-4">
-                <span className="text-slate-500 truncate">Purchases Share</span>
-                <span className="font-mono font-semibold text-amber-700">{purchasesShare}%</span>
+                <span className="text-[#64748B] truncate">Purchases Share</span>
+                <span className="font-mono font-semibold text-[#D97706]">{purchasesShare}%</span>
               </div>
-              <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden flex">
-                <div className="bg-rose-500 h-full" style={{ width: `${expensesShare}%` }} />
-                <div className="bg-amber-500 h-full" style={{ width: `${purchasesShare}%` }} />
+              <div className="h-2 w-full bg-[#E2E8F0] rounded-full overflow-hidden flex">
+                <div className="bg-[#F43F5E] h-full" style={{ width: `${expensesShare}%` }} />
+                <div className="bg-[#F59E0B] h-full" style={{ width: `${purchasesShare}%` }} />
               </div>
             </div>
           </div>
