@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -11,6 +11,8 @@ import {
   LogOut,
   Menu,
   X,
+  Home,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { CompanyLogo } from './CompanyLogo.tsx';
@@ -34,6 +36,16 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Users & Settings', to: '/settings', icon: Settings, permission: 'settings' },
 ];
 
+const MOBILE_BOTTOM_CANDIDATES: NavItem[] = [
+  { label: 'Home', to: '/', icon: Home, permission: 'dashboard' },
+  { label: 'Reports', to: '/reports', icon: BarChart3, permission: 'reports' },
+  { label: 'Projects', to: '/projects', icon: FileText, permission: 'projects' },
+  { label: 'Settings', to: '/settings', icon: Settings, permission: 'settings' },
+  { label: 'Expenses', to: '/expenses', icon: Receipt, permission: 'expenses' },
+  { label: 'Purchases', to: '/purchases', icon: ShoppingCart, permission: 'purchases' },
+  { label: 'Quotations', to: '/quotations', icon: FileSpreadsheet, permission: 'quotations' },
+];
+
 const PAGE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: '/projects/', title: 'Projects / Financial Ledger' },
   { prefix: '/projects', title: 'Projects Management' },
@@ -53,6 +65,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
 
   const visibleNav = NAV_ITEMS.filter((item) => hasPermission(item.permission));
+  const mobileBottomTabs = useMemo(
+    () => MOBILE_BOTTOM_CANDIDATES.filter((item) => hasPermission(item.permission)).slice(0, 4),
+    [hasPermission]
+  );
+
   const pageTitle =
     PAGE_TITLES.find((entry) =>
       entry.prefix === '/' ? location.pathname === '/' : location.pathname.startsWith(entry.prefix)
@@ -62,6 +79,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
     logout();
     navigate('/login');
   };
+
+  const currencyLabel = company?.currency || 'USD';
+  const roleLabel = user?.role === 'admin' ? 'Admin' : 'Accountant';
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900 overflow-x-hidden">
@@ -73,7 +93,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Left Navy Sidebar */}
+      {/* Left Navy Sidebar (Desktop Sticky + Mobile Slide-Out Drawer) */}
       <aside
         className={`no-print fixed inset-y-0 left-0 z-50 w-64 bg-[#0F2342] text-slate-100 flex flex-col transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
@@ -92,7 +112,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden text-slate-300 hover:text-white p-1"
+            className="lg:hidden text-slate-300 hover:text-white p-1.5 min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -123,17 +143,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
-          <div className="mb-3 px-1">
+        <div className="p-4 border-t border-white/10 space-y-2.5">
+          <div className="mb-1 px-1">
             <p className="text-sm font-semibold text-white truncate">{user?.full_name}</p>
             <p className="text-xs text-slate-300 truncate">
               {user?.role === 'admin' ? 'Administrator' : 'Accountant'} · {user?.email}
             </p>
           </div>
+          <div className="lg:hidden">
+            <PWAInstallButton />
+          </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-200 bg-white/8 hover:bg-white/15 rounded-md transition-colors whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-slate-200 bg-white/8 hover:bg-white/15 rounded-md transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -143,37 +166,113 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="no-print sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Mobile Navy Top Brand Bar (Matches Mobile App Mockup) */}
+        <header className="no-print lg:hidden bg-[#0F2342] text-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-white/10">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <CompanyLogo src={company?.logo_url} className="w-10 h-10 bg-white rounded-xl" />
+              <div className="min-w-0">
+                <p className="text-sm font-bold tracking-tight text-white truncate">
+                  {company?.company_name || 'A-MIISAAN CONSTRUCTION CO.'}
+                </p>
+                <p className="text-xs text-amber-400 font-medium truncate">Accountant System</p>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-md"
+              className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-xl border border-white/20 bg-white/8 hover:bg-white/15 text-white transition-colors"
               aria-label="Open navigation"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="text-sm sm:text-base font-semibold text-slate-900 truncate">{pageTitle}</h1>
           </div>
+        </header>
 
-          <div className="flex items-center gap-3 sm:gap-4 text-xs text-slate-600 shrink-0 whitespace-nowrap">
+        {/* Desktop White Sticky Header */}
+        <header className="no-print hidden lg:flex sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-6 items-center justify-between gap-4">
+          <h1 className="text-base font-semibold text-slate-900 truncate">{pageTitle}</h1>
+
+          <div className="flex items-center gap-4 text-xs text-slate-600 shrink-0 whitespace-nowrap">
             <PWAInstallButton compact />
-            <span className="hidden sm:inline font-mono">
-              Currency: <strong className="text-slate-900">{company?.currency || 'USD'}</strong>
+            <span className="font-mono">
+              Currency: <strong className="text-slate-900">{currencyLabel}</strong>
             </span>
-            <span className="hidden sm:inline text-slate-300" aria-hidden="true">
+            <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
             <span>
-              Role: <strong className="text-slate-900">{user?.role === 'admin' ? 'Admin' : 'Accountant'}</strong>
+              Role: <strong className="text-slate-900">{roleLabel}</strong>
             </span>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3.5 pt-3.5 pb-24 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+          {/* Mobile Page Title & Metadata Header */}
+          <div className="no-print lg:hidden mb-3.5">
+            <h1 className="text-2xl font-bold tracking-tight text-[#0F2342] truncate">{pageTitle}</h1>
+            <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-2 whitespace-nowrap">
+              <span>
+                Currency: <strong className="font-semibold text-slate-700">{currencyLabel}</strong>
+              </span>
+              <span className="text-slate-300" aria-hidden="true">
+                •
+              </span>
+              <span>
+                Role: <strong className="font-semibold text-slate-700">{roleLabel}</strong>
+              </span>
+            </p>
+          </div>
+
           {children}
         </main>
       </div>
+
+      {/* Fixed Mobile Bottom Navigation Bar */}
+      {mobileBottomTabs.length > 0 && (
+        <nav
+          aria-label="Mobile Quick Navigation"
+          className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,35,66,0.06)]"
+        >
+          <div
+            className="grid items-center h-15"
+            style={{ gridTemplateColumns: `repeat(${mobileBottomTabs.length}, minmax(0, 1fr))` }}
+          >
+            {mobileBottomTabs.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `relative flex flex-col items-center justify-center min-h-[48px] h-full gap-0.5 px-1 transition-colors ${
+                      isActive ? 'text-[#0284C7]' : 'text-slate-500 hover:text-slate-800'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#0284C7]' : 'text-slate-500'}`} />
+                      <span
+                        className={`text-[11px] leading-tight whitespace-nowrap ${
+                          isActive ? 'font-semibold text-[#0284C7]' : 'font-medium text-slate-600'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                      {isActive && (
+                        <span className="mt-0.5 h-0.5 w-10 rounded-full bg-[#0284C7]" aria-hidden="true" />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

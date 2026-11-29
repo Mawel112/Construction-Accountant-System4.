@@ -205,14 +205,14 @@ export function DashboardPage() {
 
   if (loading && !data) {
     return (
-      <div className="space-y-6">
-        <div className="h-24 bg-gradient-to-r from-[#0F2342] to-[#1e3a6e] rounded-xl animate-pulse" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="h-32 sm:h-24 bg-gradient-to-r from-[#0F2342] to-[#1e3a6e] rounded-2xl animate-pulse" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-32 bg-white border border-slate-200 rounded-xl animate-pulse p-5" />
+            <div key={i} className="h-28 sm:h-32 bg-white border border-slate-200 rounded-xl animate-pulse p-4 sm:p-5" />
           ))}
         </div>
-        <div className="h-80 bg-white border border-slate-200 rounded-xl animate-pulse" />
+        <div className="h-64 sm:h-80 bg-white border border-slate-200 rounded-xl animate-pulse" />
       </div>
     );
   }
@@ -237,59 +237,59 @@ export function DashboardPage() {
   const profitLoss = summary.totalProfit ?? summary.netProfit ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Executive Color Banner Header */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#0F2342] via-[#163461] to-[#1D4E89] text-white p-5 sm:p-6 shadow-sm"
+        className="relative overflow-hidden rounded-2xl sm:rounded-xl bg-gradient-to-br sm:bg-gradient-to-r from-[#0F2342] via-[#163461] to-[#1D4E89] text-white p-4 sm:p-6 shadow-sm"
       >
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 sm:gap-4">
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-white">
               Company Financial Overview
             </h2>
-            <p className="text-xs sm:text-sm text-slate-100 mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-100 mt-1 sm:mt-1.5 leading-relaxed">
               Live project budgets, operating expenses, supplier procurement, and net balances in USD ($).
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => void loadDashboard(true)}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[40px] py-2 text-[11px] sm:text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
               <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
             {hasPermission('expenses') && (
               <Link
                 to="/expenses"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0F2342] bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 px-2 sm:px-4 min-h-[40px] py-2 text-[11px] sm:text-xs font-semibold text-[#0F2342] bg-amber-400 hover:bg-amber-300 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span>Record Expense</span>
               </Link>
             )}
             {hasPermission('purchases') && (
               <Link
                 to="/purchases"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 px-2 sm:px-4 min-h-[40px] py-2 text-[11px] sm:text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-400 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span>Record Purchase</span>
               </Link>
             )}
             {hasPermission('reports') && (
               <Link
                 to="/reports"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
+                className="col-span-full sm:col-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[40px] py-2 text-xs font-medium text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
               >
                 <span>Reports</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
             )}
           </div>
@@ -297,27 +297,29 @@ export function DashboardPage() {
       </motion.div>
 
       {/* 7-Card KPI Overview Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Card 1: TOTAL PROJECTS */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.03 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL PROJECTS</p>
-              <p className="mt-2 text-2xl font-bold text-[#0F2342] font-mono tabular-nums">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+                TOTAL PROJECTS
+              </p>
+              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-[#0F2342] font-mono tabular-nums truncate">
                 {summary.totalProjects}
               </p>
             </div>
-            <div className="p-2.5 rounded-lg bg-indigo-50 text-[#0F2342] shrink-0">
-              <Building2 className="w-5 h-5" />
+            <div className="p-2 sm:p-2.5 rounded-lg bg-indigo-50 text-[#0F2342] shrink-0">
+              <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
             <span className="truncate">Active &amp; planned contracts</span>
             {hasPermission('projects') && (
               <Link to="/projects" className="text-[#0F2342] font-semibold hover:underline shrink-0">
@@ -333,20 +335,22 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.06 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL EXPENSES</p>
-              <p className="mt-2 text-2xl font-bold text-rose-700 font-mono tabular-nums">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+                TOTAL EXPENSES
+              </p>
+              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-rose-700 font-mono tabular-nums truncate">
                 {formatUsd(summary.totalExpenses)}
               </p>
             </div>
-            <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600 shrink-0">
-              <Receipt className="w-5 h-5" />
+            <div className="p-2 sm:p-2.5 rounded-lg bg-rose-50 text-rose-600 shrink-0">
+              <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
             <span className="truncate">{expensesShare}% of total project spend</span>
             {hasPermission('expenses') && (
               <Link to="/expenses" className="text-rose-700 font-semibold hover:underline shrink-0">
@@ -362,20 +366,22 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.09 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL PURCHASES</p>
-              <p className="mt-2 text-2xl font-bold text-amber-700 font-mono tabular-nums">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+                TOTAL PURCHASES
+              </p>
+              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-amber-700 font-mono tabular-nums truncate">
                 {summary.totalPurchases !== null ? formatUsd(totalPurchasesVal) : 'Restricted'}
               </p>
             </div>
-            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600 shrink-0">
-              <ShoppingCart className="w-5 h-5" />
+            <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50 text-amber-600 shrink-0">
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
             <span className="truncate">{purchasesShare}% of total project spend</span>
             {hasPermission('purchases') && (
               <Link to="/purchases" className="text-amber-700 font-semibold hover:underline shrink-0">
@@ -391,20 +397,22 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.12 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL QUOTATIONS</p>
-              <p className="mt-2 text-2xl font-bold text-sky-700 font-mono tabular-nums">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+                TOTAL QUOTATIONS
+              </p>
+              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-sky-700 font-mono tabular-nums truncate">
                 {summary.totalQuotations !== null ? summary.totalQuotations : '—'}
               </p>
             </div>
-            <div className="p-2.5 rounded-lg bg-sky-50 text-sky-600 shrink-0">
-              <FileSpreadsheet className="w-5 h-5" />
+            <div className="p-2 sm:p-2.5 rounded-lg bg-sky-50 text-sky-600 shrink-0">
+              <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5">
             <span className="truncate">Live linked project summaries</span>
             {hasPermission('quotations') && (
               <Link to="/quotations" className="text-sky-700 font-semibold hover:underline shrink-0">
@@ -420,21 +428,23 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.15 }}
           whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+          className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL BUDGET</p>
-              <p className="mt-2 text-2xl font-bold text-blue-700 font-mono tabular-nums">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+                TOTAL BUDGET
+              </p>
+              <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-blue-700 font-mono tabular-nums truncate">
                 {formatUsd(summary.totalBudget)}
               </p>
             </div>
-            <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
-              <Wallet className="w-5 h-5" />
+            <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+              <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <div className="mt-3 sm:mt-4">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 mb-1.5">
               <span>Utilization</span>
               <span className="font-mono font-semibold text-slate-800">{utilizationPct}%</span>
             </div>
@@ -457,13 +467,15 @@ export function DashboardPage() {
           whileHover={{ y: -2 }}
           className={`bg-white border border-slate-200 border-t-4 ${
             summary.remainingBalance >= 0 ? 'border-t-emerald-500' : 'border-t-red-600'
-          } rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow`}
+          } rounded-xl p-3.5 sm:p-5 shadow-xs hover:shadow-md transition-shadow`}
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">REMAINING BALANCE</p>
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+                REMAINING BALANCE
+              </p>
               <p
-                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
+                className={`mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold font-mono tabular-nums truncate ${
                   summary.remainingBalance >= 0 ? 'text-emerald-700' : 'text-red-700'
                 }`}
               >
@@ -471,14 +483,18 @@ export function DashboardPage() {
               </p>
             </div>
             <div
-              className={`p-2.5 rounded-lg shrink-0 ${
+              className={`p-2 sm:p-2.5 rounded-lg shrink-0 ${
                 summary.remainingBalance >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
               }`}
             >
-              {summary.remainingBalance >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+              {summary.remainingBalance >= 0 ? (
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
+              ) : (
+                <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5" />
+              )}
             </div>
           </div>
-          <div className="mt-4 text-xs text-slate-500 font-mono">
+          <div className="mt-3 sm:mt-4 text-[11px] sm:text-xs text-slate-500 font-mono truncate">
             Total Cost: {formatUsd(totalCost)}
           </div>
         </motion.div>
@@ -495,15 +511,15 @@ export function DashboardPage() {
               : profitLoss >= 0
               ? 'border-t-emerald-600'
               : 'border-t-red-600'
-          } rounded-xl p-5 sm:col-span-2 shadow-xs hover:shadow-md transition-shadow`}
+          } rounded-xl p-3.5 sm:p-5 col-span-2 shadow-xs hover:shadow-md transition-shadow`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="flex flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 TOTAL PROFIT / LOSS (USD)
               </p>
               <p
-                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
+                className={`mt-1.5 sm:mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums truncate ${
                   !summary.hasFinancialData
                     ? 'text-slate-700'
                     : profitLoss >= 0
@@ -513,18 +529,18 @@ export function DashboardPage() {
               >
                 {formatUsd(summary.hasFinancialData ? profitLoss : 0)}
               </p>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-1.5 sm:mt-2 text-[10.5px] sm:text-xs text-slate-500 leading-snug">
                 Calculated as Contract Amount − Total Project Cost.
               </p>
             </div>
 
-            <div className="shrink-0 bg-slate-50/70 border border-slate-200 rounded-lg px-4 py-3 text-xs space-y-2 w-full sm:w-auto sm:min-w-[220px]">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500">Expenses Share</span>
+            <div className="shrink-0 bg-slate-50/80 border border-slate-200 rounded-lg px-2.5 py-2 sm:px-4 sm:py-3 text-[11px] sm:text-xs space-y-1.5 sm:space-y-2 w-[142px] sm:w-auto sm:min-w-[220px]">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
+                <span className="text-slate-500 truncate">Expenses Share</span>
                 <span className="font-mono font-semibold text-rose-700">{expensesShare}%</span>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500">Purchases Share</span>
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
+                <span className="text-slate-500 truncate">Purchases Share</span>
                 <span className="font-mono font-semibold text-amber-700">{purchasesShare}%</span>
               </div>
               <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden flex">
@@ -537,17 +553,17 @@ export function DashboardPage() {
       </div>
 
       {/* Date & Project Filter Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3 shadow-xs">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1">
-              <Filter className="w-3.5 h-3.5 text-[#0F2342]" />
-              <span>Project Scope</span>
+      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-2 sm:gap-3 shadow-xs">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 flex-1">
+          <div className="min-w-0">
+            <label className="flex items-center gap-1 text-[10.5px] sm:text-xs font-semibold text-slate-700 mb-1 truncate">
+              <Filter className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0F2342] shrink-0" />
+              <span className="truncate">Project Scope</span>
             </label>
             <select
               value={projectIdFilter}
               onChange={(e) => setProjectIdFilter(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="w-full px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342] min-w-0"
             >
               <option value="all">All Permitted Projects</option>
               {allProjectsList.map((p) => (
@@ -557,58 +573,62 @@ export function DashboardPage() {
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Date From</label>
+          <div className="min-w-0">
+            <label className="block text-[10.5px] sm:text-xs font-semibold text-slate-700 mb-1 truncate">Date From</label>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="w-full px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2342] min-w-0"
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Date To</label>
+          <div className="min-w-0">
+            <label className="block text-[10.5px] sm:text-xs font-semibold text-slate-700 mb-1 truncate">Date To</label>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="w-full px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2342] min-w-0"
             />
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center justify-end lg:justify-start gap-2 shrink-0">
           {hasActiveFilter && (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Filters</span>
             </button>
           )}
-          <span className="text-xs text-slate-500 font-mono">
+          <span className="text-[11px] sm:text-xs text-slate-500 font-mono">
             {summary.totalProjects} project(s)
           </span>
         </div>
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-base font-semibold text-slate-900">Project Budget vs. Actual Costs</h3>
-              <p className="text-xs text-slate-500">Project budget vs. direct project costs &amp; operating expenses</p>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-5 shadow-xs min-w-0">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <div className="min-w-0">
+              <h3 className="text-xs sm:text-base font-semibold text-slate-900 leading-snug">
+                Project Budget vs. Actual Costs
+              </h3>
+              <p className="text-[10px] sm:text-xs text-slate-500 leading-tight mt-0.5 line-clamp-2">
+                Project budget vs. direct project costs &amp; operating expenses
+              </p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+            <div className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
               {(['All', 'Active', 'Planning', 'Completed'] as StatusFilter[]).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`px-1.5 sm:px-2.5 py-1 text-[10px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     statusFilter === st ? 'bg-[#0F2342] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -619,16 +639,22 @@ export function DashboardPage() {
           </div>
 
           {filteredProjects.length === 0 ? (
-            <div className="h-72 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-44 sm:h-72 flex items-center justify-center text-xs sm:text-sm text-slate-500 text-center px-2">
               No projects match "{statusFilter}".
             </div>
           ) : (
-            <div className="h-72">
+            <div className="h-44 sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={filteredProjects} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                <BarChart data={filteredProjects} margin={{ top: 6, right: 6, left: -8, bottom: 2 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis dataKey="project_code" tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#475569' }} />
+                  <XAxis dataKey="project_code" tick={{ fontSize: 10, fill: '#475569' }} />
+                  <YAxis
+                    width={42}
+                    tick={{ fontSize: 10, fill: '#475569' }}
+                    tickFormatter={(v: number) =>
+                      Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`
+                    }
+                  />
                   <Tooltip
                     formatter={(val) => formatUsd(Number(val ?? 0))}
                     contentStyle={{
@@ -638,7 +664,7 @@ export function DashboardPage() {
                       boxShadow: '0 4px 12px rgba(15,35,66,0.08)',
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '10px' }} />
                   <Bar dataKey="budget" name="Project Budget" fill="#10B981" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="direct_project_costs" name="Direct Costs" fill="#E11D48" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="operating_expenses" name="Operating Exp." fill="#F59E0B" radius={[4, 4, 0, 0]} />
@@ -648,17 +674,21 @@ export function DashboardPage() {
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-base font-semibold text-slate-900">Monthly Profit &amp; Loss Trend</h3>
-              <p className="text-xs text-slate-500">Monthly recognized revenue vs. direct &amp; operating outflows</p>
+        <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-5 shadow-xs min-w-0">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <div className="min-w-0">
+              <h3 className="text-xs sm:text-base font-semibold text-slate-900 leading-snug">
+                Monthly Profit &amp; Loss Trend
+              </h3>
+              <p className="text-[10px] sm:text-xs text-slate-500 leading-tight mt-0.5 line-clamp-2">
+                Monthly recognized revenue vs. direct &amp; operating outflows
+              </p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+            <div className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full w-fit">
               <button
                 type="button"
                 onClick={() => setTrendView('pnl')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-1.5 sm:px-2.5 py-1 text-[10px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   trendView === 'pnl' ? 'bg-[#0F2342] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -667,7 +697,7 @@ export function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setTrendView('costs')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-1.5 sm:px-2.5 py-1 text-[10px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   trendView === 'costs' ? 'bg-[#0F2342] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -677,13 +707,13 @@ export function DashboardPage() {
           </div>
 
           {monthlyTrend.length === 0 ? (
-            <div className="h-72 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-44 sm:h-72 flex items-center justify-center text-xs sm:text-sm text-slate-500 text-center px-2">
               No financial activity recorded for the selected date range.
             </div>
           ) : (
-            <div className="h-72">
+            <div className="h-44 sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={monthlyTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                <AreaChart data={monthlyTrend} margin={{ top: 6, right: 6, left: -8, bottom: 2 }}>
                   <defs>
                     <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#10B981" stopOpacity={0.28} />
@@ -699,8 +729,14 @@ export function DashboardPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#475569' }} />
+                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#475569' }} />
+                  <YAxis
+                    width={42}
+                    tick={{ fontSize: 10, fill: '#475569' }}
+                    tickFormatter={(v: number) =>
+                      Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`
+                    }
+                  />
                   <Tooltip
                     formatter={(val) => formatUsd(Number(val ?? 0))}
                     contentStyle={{
@@ -710,7 +746,7 @@ export function DashboardPage() {
                       boxShadow: '0 4px 12px rgba(15,35,66,0.08)',
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '10px' }} />
                   {trendView === 'pnl' ? (
                     <>
                       <Area
@@ -759,19 +795,80 @@ export function DashboardPage() {
 
       {/* Project-Level Profit & Loss Summary Table + Remaining Budget Chart */}
       {filteredProjects.length > 0 && (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
           <div className="xl:col-span-2 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">Project-Level Profit &amp; Loss</h3>
-                <p className="text-xs text-slate-500">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-semibold text-slate-900">Project-Level Profit &amp; Loss</h3>
+                <p className="text-[11px] sm:text-xs text-slate-500">
                   Contract amount, expenses, purchases, total cost &amp; profit / loss (Contract Amount − Total Cost)
                 </p>
               </div>
               <span className="text-xs font-mono text-slate-500 shrink-0">{filteredProjects.length} project(s)</span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {filteredProjects.map((p) => (
+                <div key={p.id} className="p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link to={`/projects/${p.id}`} className="text-sm font-semibold text-[#0F2342] hover:underline block truncate">
+                        <span className="font-mono">{p.project_code}</span> · {p.project_name}
+                      </Link>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        {p.status} · Budget: {formatUsd(p.budget)}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-[10px] font-semibold uppercase text-slate-500">Profit / Loss</p>
+                      <p
+                        className={`text-sm font-mono font-bold tabular-nums ${
+                          !p.has_financial_data
+                            ? 'text-slate-500'
+                            : p.net_profit >= 0
+                            ? 'text-emerald-700'
+                            : 'text-red-700'
+                        }`}
+                      >
+                        {formatUsd(p.has_financial_data ? p.net_profit : 0)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 bg-slate-50 rounded-lg p-2.5 text-[11px]">
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Contract</span>
+                      <span className="font-mono font-medium text-slate-800">{formatUsd(p.contract_amount)}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Total Cost</span>
+                      <span className="font-mono font-semibold text-slate-900">{formatUsd(p.total_cost)}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Expenses</span>
+                      <span className="font-mono text-rose-700">{formatUsd(p.expenses)}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Purchases</span>
+                      <span className="font-mono text-amber-700">{formatUsd(p.purchases)}</span>
+                    </div>
+                    <div className="col-span-2 flex justify-between gap-1 pt-1 border-t border-slate-200">
+                      <span className="text-slate-500">Remaining Budget</span>
+                      <span
+                        className={`font-mono font-semibold ${
+                          p.remaining_budget >= 0 ? 'text-blue-700' : 'text-red-700'
+                        }`}
+                      >
+                        {formatUsd(p.remaining_budget)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-600">
@@ -832,12 +929,12 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-            <div className="mb-4">
-              <h3 className="text-base font-semibold text-slate-900">Remaining Budget by Project</h3>
-              <p className="text-xs text-slate-500">Project Budget − Actual Costs (Separate from Profit)</p>
+          <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+            <div className="mb-3 sm:mb-4">
+              <h3 className="text-sm sm:text-base font-semibold text-slate-900">Remaining Budget by Project</h3>
+              <p className="text-[11px] sm:text-xs text-slate-500">Project Budget − Actual Costs (Separate from Profit)</p>
             </div>
-            <div className="h-64">
+            <div className="h-56 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={filteredProjects} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
@@ -861,18 +958,18 @@ export function DashboardPage() {
 
       {/* Recent Activity Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Recent Financial Transactions</h3>
-            <p className="text-xs text-slate-500">Latest verified revenue, expense &amp; purchase entries (USD Base)</p>
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900">Recent Financial Transactions</h3>
+            <p className="text-[11px] sm:text-xs text-slate-500">Latest verified revenue, expense &amp; purchase entries (USD Base)</p>
           </div>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit overflow-x-auto max-w-full">
             {(['All', 'Revenue', 'Expense', 'Purchase'] as TxFilter[]).map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => setTxFilter(type)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   txFilter === type ? 'bg-[#0F2342] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -882,7 +979,57 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Transactions Cards */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {filteredTransactions.length === 0 ? (
+            <div className="py-8 text-center text-sm text-slate-500">
+              No transactions recorded for this filter.
+            </div>
+          ) : (
+            filteredTransactions.map((tx) => {
+              const targetProjectId = projectIdByCode.get(tx.project_code);
+              return (
+                <div key={tx.id} className="p-3.5 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
+                      <span>{formatDisplayDate(tx.date)}</span>
+                      <span>·</span>
+                      <span
+                        className={`font-sans font-semibold ${
+                          tx.type === 'Revenue'
+                            ? 'text-emerald-700'
+                            : tx.type === 'Expense'
+                            ? 'text-rose-700'
+                            : 'text-amber-700'
+                        }`}
+                      >
+                        {tx.type}
+                      </span>
+                    </div>
+                    <p className="text-xs font-medium text-slate-900 mt-1 line-clamp-2">{tx.description}</p>
+                    <div className="text-[11px] text-slate-500 mt-1 truncate">
+                      {targetProjectId ? (
+                        <Link to={`/projects/${targetProjectId}`} className="hover:underline">
+                          <span className="font-mono font-semibold text-[#0F2342]">{tx.project_code}</span> · {tx.project_name}
+                        </Link>
+                      ) : (
+                        <>
+                          <span className="font-mono font-semibold text-[#0F2342]">{tx.project_code}</span> · {tx.project_name}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(tx.amount)}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Transactions Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
