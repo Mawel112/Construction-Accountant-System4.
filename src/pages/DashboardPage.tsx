@@ -255,38 +255,38 @@ export function DashboardPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-1 min-[390px]:gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => void loadDashboard(true)}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 min-h-[40px] py-2 text-[10.5px] sm:text-xs font-medium text-white bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.24)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+              className="flex-auto sm:flex-none inline-flex items-center justify-center gap-1 min-[390px]:gap-1.5 px-2 min-[390px]:px-2.5 sm:px-3.5 h-8 sm:h-9 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-medium text-white bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.24)] rounded-lg transition-colors whitespace-nowrap"
             >
-              <RefreshCw className={`w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3 h-3 min-[390px]:w-3.5 min-[390px]:h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
               <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
             {hasPermission('expenses') && (
               <Link
                 to="/expenses"
-                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 min-h-[40px] py-2 text-[10.5px] sm:text-xs font-semibold text-[#0F2342] bg-[#FBBF24] hover:bg-[#FCD34D] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+                className="flex-auto sm:flex-none inline-flex items-center justify-center gap-1 min-[390px]:gap-1.5 px-2 min-[390px]:px-2.5 sm:px-4 h-8 sm:h-9 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-semibold text-[#0F2342] bg-[#FBBF24] hover:bg-[#FCD34D] rounded-lg transition-colors whitespace-nowrap"
               >
-                <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <Plus className="w-3 h-3 min-[390px]:w-3.5 min-[390px]:h-3.5 shrink-0" />
                 <span>Record Expense</span>
               </Link>
             )}
             {hasPermission('purchases') && (
               <Link
                 to="/purchases"
-                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 min-h-[40px] py-2 text-[10.5px] sm:text-xs font-semibold text-white bg-[#10B981] hover:bg-[#34D399] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+                className="flex-auto sm:flex-none inline-flex items-center justify-center gap-1 min-[390px]:gap-1.5 px-2 min-[390px]:px-2.5 sm:px-4 h-8 sm:h-9 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-semibold text-white bg-[#10B981] hover:bg-[#34D399] rounded-lg transition-colors whitespace-nowrap"
               >
-                <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <Plus className="w-3 h-3 min-[390px]:w-3.5 min-[390px]:h-3.5 shrink-0" />
                 <span>Record Purchase</span>
               </Link>
             )}
             {hasPermission('reports') && (
               <Link
                 to="/reports"
-                className="col-span-full sm:col-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[40px] py-2 text-xs font-medium text-white bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.24)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap"
+                className="basis-full sm:basis-auto inline-flex items-center justify-center gap-1.5 px-4 h-8 sm:h-9 text-xs font-medium text-white bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.24)] rounded-lg transition-colors whitespace-nowrap"
               >
                 <span>Reports</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
