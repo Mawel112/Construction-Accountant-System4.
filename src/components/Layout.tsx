@@ -84,7 +84,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const roleLabel = user?.role === 'admin' ? 'Admin' : 'Accountant';
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900 overflow-x-hidden">
+    <div className="min-h-screen flex bg-slate-50 text-slate-900 overflow-x-clip">
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
@@ -93,9 +93,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Left Navy Sidebar (Desktop Sticky + Mobile Slide-Out Drawer) */}
+      {/* Left Navy Sidebar (Always Fixed on Desktop + Slide-Out Drawer on Mobile) */}
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 w-64 bg-[#0F2342] text-slate-100 flex flex-col transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 lg:z-30 w-64 bg-[#0F2342] text-slate-100 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -165,12 +165,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Navy Top Brand Bar (Matches Mobile App Mockup) */}
-        <header className="no-print lg:hidden bg-[#0F2342] text-white px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-[rgba(255,255,255,0.12)]">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 print:pl-0">
+        {/* Fixed Mobile Navy Top Brand Bar */}
+        <header className="no-print lg:hidden fixed top-0 inset-x-0 z-30 bg-[#0F2342] text-white px-3.5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] border-b border-[rgba(255,255,255,0.12)] shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <CompanyLogo src={company?.logo_url} className="w-10 h-10 bg-white rounded-xl" />
+              <CompanyLogo src={company?.logo_url} className="w-9 h-9 bg-white rounded-xl" />
               <div className="min-w-0">
                 <p className="text-sm font-bold tracking-tight text-white truncate">
                   {company?.company_name || 'A-MIISAAN CONSTRUCTION CO.'}
@@ -191,7 +191,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Desktop White Sticky Header */}
-        <header className="no-print hidden lg:flex sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-6 items-center justify-between gap-4">
+        <header className="no-print hidden lg:flex sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-6 items-center justify-between gap-4">
           <h1 className="text-base font-semibold text-slate-900 truncate">{pageTitle}</h1>
 
           <div className="flex items-center gap-4 text-xs text-slate-600 shrink-0 whitespace-nowrap">
@@ -208,7 +208,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-3 pt-3.5 pb-24 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-24 sm:px-6 sm:pt-[calc(5rem+env(safe-area-inset-top))] sm:pb-24 lg:p-8 print:p-0 max-w-[1440px] w-full mx-auto">
           {/* Mobile Page Title & Metadata Header */}
           <div className="no-print lg:hidden mb-3.5">
             <h1 className="text-[22px] leading-tight font-bold tracking-tight text-[#0F2342] truncate">{pageTitle}</h1>
