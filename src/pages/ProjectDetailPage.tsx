@@ -198,34 +198,52 @@ export function ProjectDetailPage() {
         </div>
       </div>
 
-      {/* Project P&L & Budget Summary Cards */}
+      {/* Project Financial & Profit/Loss Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 border-t-4 border-t-emerald-600 rounded-lg p-4">
-          <p className="text-xs font-medium text-slate-500">Recognized Revenue</p>
-          <p className="mt-1.5 text-lg font-bold text-emerald-700 font-mono tabular-nums">
-            {formatCurrency(project.recognized_revenue, symbol)}
+        <div className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-lg p-4">
+          <p className="text-xs font-medium text-slate-500">Contract Amount</p>
+          <p className="mt-1.5 text-lg font-bold text-[#0F2342] font-mono tabular-nums">
+            {formatCurrency(project.contract_amount, symbol)}
           </p>
           <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Contract Quote: {formatCurrency(project.contract_amount, symbol)}
+            Project Budget: {formatCurrency(project.project_budget, symbol)}
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-lg p-4">
-          <p className="text-xs font-medium text-slate-500">Direct Project Costs</p>
+          <p className="text-xs font-medium text-slate-500">Total Project Cost</p>
           <p className="mt-1.5 text-lg font-bold text-rose-700 font-mono tabular-nums">
-            {formatCurrency(project.direct_project_costs, symbol)}
+            {formatCurrency(project.total_project_cost, symbol)}
           </p>
           <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Direct Exp: {formatCurrency(project.direct_expenses, symbol)} · Mat. Consumed: {formatCurrency(project.materials_consumed, symbol)}
+            Exp: {formatCurrency(project.total_expenses, symbol)} · Pur: {formatCurrency(project.total_purchases, symbol)}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-lg p-4">
+        <div className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-lg p-4">
+          <p className="text-xs font-medium text-slate-500">Remaining Budget</p>
+          <p className={`mt-1.5 text-lg font-bold font-mono tabular-nums ${project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-700'}`}>
+            {formatCurrency(project.remaining_budget, symbol)}
+          </p>
+          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
+            Budget: {formatCurrency(project.project_budget, symbol)} − Cost: {formatCurrency(project.total_project_cost, symbol)}
+          </p>
+        </div>
+
+        <div
+          className={`bg-white border border-slate-200 border-t-4 ${
+            !project.has_financial_data
+              ? 'border-t-slate-400'
+              : project.profit_loss >= 0
+              ? 'border-t-emerald-600'
+              : 'border-t-red-600'
+          } rounded-lg p-4`}
+        >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-slate-500">Gross &amp; Net Profit</p>
+            <p className="text-xs font-medium text-slate-500">Profit / Loss</p>
             {!project.has_financial_data && (
               <span className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
-                No financial data
+                No data
               </span>
             )}
           </div>
@@ -233,41 +251,88 @@ export function ProjectDetailPage() {
             className={`mt-1.5 text-lg font-bold font-mono tabular-nums ${
               !project.has_financial_data
                 ? 'text-slate-600'
-                : project.net_profit >= 0
-                ? 'text-emerald-700'
+                : project.profit_loss >= 0
+                ? 'text-emerald-600'
                 : 'text-red-700'
             }`}
           >
-            {formatCurrency(project.has_financial_data ? project.net_profit : 0, symbol)}{' '}
-            <span className="text-xs font-normal text-slate-500">Net</span>
+            {formatCurrency(project.has_financial_data ? project.profit_loss : 0, symbol)}
           </p>
           <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Gross: {formatCurrency(project.has_financial_data ? project.gross_profit : 0, symbol)} · OpEx: {formatCurrency(project.operating_expenses, symbol)}
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-lg p-4">
-          <p className="text-xs font-medium text-slate-500">Remaining Budget</p>
-          <p className={`mt-1.5 text-lg font-bold font-mono tabular-nums ${project.remaining_budget >= 0 ? 'text-blue-700' : 'text-red-700'}`}>
-            {formatCurrency(project.remaining_budget, symbol)}
-          </p>
-          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Budget: {formatCurrency(project.project_budget, symbol)} − Cost: {formatCurrency(project.actual_project_costs, symbol)}
+            Contract − Total Project Cost
           </p>
         </div>
       </div>
 
-      {project.description && (
-        <div className="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700">
-          <span className="font-semibold text-slate-900 mr-2">Scope:</span>
-          {project.description}
+      {/* Scope & Exact Financial Breakdown Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700 space-y-2">
+          <div>
+            <span className="font-semibold text-slate-900 mr-2">Scope:</span>
+            {project.description || 'No project scope description recorded.'}
+          </div>
+          <div className="text-xs text-slate-500 font-mono pt-2 border-t border-slate-100 flex flex-wrap gap-x-6 gap-y-1">
+            <span>Recognized Revenue: <strong className="text-emerald-700">{formatCurrency(project.recognized_revenue, symbol)}</strong></span>
+            <span>Pending Revenue: <strong className="text-amber-700">{formatCurrency(project.pending_revenue ?? 0, symbol)}</strong></span>
+          </div>
         </div>
-      )}
+
+        <div className="bg-slate-50/70 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
+          <div className="flex justify-between gap-4">
+            <span className="text-slate-600">Total Expenses (USD)</span>
+            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+              {formatUsd(project.total_expenses)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-slate-600">Total Purchases (USD)</span>
+            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+              {formatUsd(project.total_purchases)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
+            <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
+            <span className="font-mono font-bold text-slate-900 tabular-nums">
+              {formatUsd(project.total_project_cost)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-slate-600">Contract Amount (USD)</span>
+            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+              {formatUsd(project.contract_amount)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-slate-600">Remaining Budget (USD)</span>
+            <span
+              className={`font-mono font-semibold tabular-nums ${
+                project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-600'
+              }`}
+            >
+              {formatUsd(project.remaining_budget)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4 pt-2 border-t border-slate-200 text-[13px]">
+            <span className="font-bold text-slate-900">Profit / Loss (USD)</span>
+            <span
+              className={`font-mono font-bold tabular-nums ${
+                !project.has_financial_data
+                  ? 'text-slate-500'
+                  : project.profit_loss >= 0
+                  ? 'text-emerald-600'
+                  : 'text-red-600'
+              }`}
+            >
+              {project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00'}
+            </span>
+          </div>
+        </div>
+      </div>
 
       {/* Linked Activity Tabs */}
       <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md overflow-x-auto max-w-full">
             <button
               type="button"
               onClick={() => setActiveTab('revenues')}
@@ -491,153 +556,157 @@ export function ProjectDetailPage() {
 
       {/* Record / Edit Revenue Modal */}
       {revModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-lg shadow-xl my-8">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">
-                {editingRev ? 'Edit Revenue Receipt' : `Record Revenue — ${project.project_code}`}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setRevModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveRevenue} className="p-6 space-y-4">
-              {!project.is_approved_contract && (
-                <div className="bg-amber-50 border border-amber-200 rounded-md px-3 py-2 text-xs text-amber-800">
-                  Note: Project status is currently <strong>{project.status}</strong>. Revenue is only recognized in P&amp;L when project status is Active, On Hold, or Completed.
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Revenue Date *</label>
-                  <input
-                    type="date"
-                    required
-                    value={revForm.revenue_date}
-                    onChange={(e) => setRevForm({ ...revForm, revenue_date: e.target.value })}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Recognition Status *</label>
-                  <select
-                    value={revForm.status}
-                    onChange={(e) => setRevForm({ ...revForm, status: e.target.value as 'Recognized' | 'Pending' })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-                  >
-                    <option value="Recognized">Recognized (Earned Revenue)</option>
-                    <option value="Pending">Pending / Unapproved</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Description / Progress Billing *</label>
-                <input
-                  type="text"
-                  required
-                  value={revForm.description}
-                  onChange={(e) => setRevForm({ ...revForm, description: e.target.value })}
-                  placeholder="e.g., Milestone 1 Progress Payment — Slab Completion"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Currency *</label>
-                  <select
-                    value={revForm.currency}
-                    onChange={(e) => setRevForm({ ...revForm, currency: e.target.value as TransactionCurrency })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-                  >
-                    <option value="USD">USD ($) — US Dollar</option>
-                    <option value="SH.">SH. — Somaliland Shilling</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Amount ({revForm.currency === 'SH.' ? 'SH.' : 'USD $'}) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0.01"
-                    step="0.01"
-                    value={revForm.amount}
-                    onChange={(e) => setRevForm({ ...revForm, amount: e.target.value })}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
-                  />
-                </div>
-              </div>
-
-              {revForm.currency === 'SH.' && (
-                <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-700 font-mono">
-                  USD Equivalent: <strong className="text-emerald-700">{formatUsd(previewRevUsd)}</strong> (Rate: 1 USD ={' '}
-                  {exchangeRate.toLocaleString('en-US')} SH.)
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Method</label>
-                  <select
-                    value={revForm.payment_method}
-                    onChange={(e) => setRevForm({ ...revForm, payment_method: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-                  >
-                    {PAYMENT_METHODS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Receipt / Reference #</label>
-                  <input
-                    type="text"
-                    value={revForm.reference_number}
-                    onChange={(e) => setRevForm({ ...revForm, reference_number: e.target.value })}
-                    placeholder="REV-2026-001"
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
-                <textarea
-                  rows={2}
-                  value={revForm.notes}
-                  onChange={(e) => setRevForm({ ...revForm, notes: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+          <div className="min-h-full flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+                <h3 className="text-base font-semibold text-slate-900">
+                  {editingRev ? 'Edit Revenue Receipt' : `Record Revenue — ${project.project_code}`}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setRevModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                  className="text-slate-400 hover:text-slate-700 p-1"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingRev}
-                  className="px-5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-md disabled:opacity-50"
-                >
-                  {savingRev ? 'Saving...' : editingRev ? 'Update Revenue' : 'Save Revenue'}
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSaveRevenue} className="flex flex-col flex-1 min-h-0">
+                <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 overscroll-contain">
+                  {!project.is_approved_contract && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-md px-3 py-2 text-xs text-amber-800">
+                      Note: Project status is currently <strong>{project.status}</strong>. Revenue is only recognized in P&amp;L when project status is Active, On Hold, or Completed.
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Revenue Date *</label>
+                      <input
+                        type="date"
+                        required
+                        value={revForm.revenue_date}
+                        onChange={(e) => setRevForm({ ...revForm, revenue_date: e.target.value })}
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Recognition Status *</label>
+                      <select
+                        value={revForm.status}
+                        onChange={(e) => setRevForm({ ...revForm, status: e.target.value as 'Recognized' | 'Pending' })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                      >
+                        <option value="Recognized">Recognized (Earned Revenue)</option>
+                        <option value="Pending">Pending / Unapproved</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Description / Progress Billing *</label>
+                    <input
+                      type="text"
+                      required
+                      value={revForm.description}
+                      onChange={(e) => setRevForm({ ...revForm, description: e.target.value })}
+                      placeholder="e.g., Milestone 1 Progress Payment — Slab Completion"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Currency *</label>
+                      <select
+                        value={revForm.currency}
+                        onChange={(e) => setRevForm({ ...revForm, currency: e.target.value as TransactionCurrency })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                      >
+                        <option value="USD">USD ($) — US Dollar</option>
+                        <option value="SH.">SH. — Somaliland Shilling</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Amount ({revForm.currency === 'SH.' ? 'SH.' : 'USD $'}) *
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        min="0.01"
+                        step="0.01"
+                        value={revForm.amount}
+                        onChange={(e) => setRevForm({ ...revForm, amount: e.target.value })}
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      />
+                    </div>
+                  </div>
+
+                  {revForm.currency === 'SH.' && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-700 font-mono">
+                      USD Equivalent: <strong className="text-emerald-700">{formatUsd(previewRevUsd)}</strong> (Rate: 1 USD ={' '}
+                      {exchangeRate.toLocaleString('en-US')} SH.)
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Method</label>
+                      <select
+                        value={revForm.payment_method}
+                        onChange={(e) => setRevForm({ ...revForm, payment_method: e.target.value })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                      >
+                        {PAYMENT_METHODS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Receipt / Reference #</label>
+                      <input
+                        type="text"
+                        value={revForm.reference_number}
+                        onChange={(e) => setRevForm({ ...revForm, reference_number: e.target.value })}
+                        placeholder="REV-2026-001"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+                    <textarea
+                      rows={2}
+                      value={revForm.notes}
+                      onChange={(e) => setRevForm({ ...revForm, notes: e.target.value })}
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+                </div>
+
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setRevModalOpen(false)}
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingRev}
+                    className="px-5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-md disabled:opacity-50"
+                  >
+                    {savingRev ? 'Saving...' : editingRev ? 'Update Revenue' : 'Save Revenue'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

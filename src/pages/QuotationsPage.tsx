@@ -80,7 +80,72 @@ export function QuotationsPage() {
 
       {/* Project List */}
       <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {loading ? (
+            <div className="py-8 px-4 text-center text-sm text-slate-400">Loading projects...</div>
+          ) : projects.length === 0 ? (
+            <div className="py-10 px-4 text-center text-sm text-slate-500">No matching projects found.</div>
+          ) : (
+            projects.map((p) => (
+              <div key={p.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono font-bold text-[#0F2342] bg-slate-100 px-1.5 py-0.5 rounded">
+                        {p.project_code}
+                      </span>
+                      <span className="text-slate-500">{p.status}</span>
+                    </div>
+                    <p className="mt-1 font-semibold text-slate-900">{p.project_name}</p>
+                    <p className="text-xs text-slate-500">{p.client_name}</p>
+                  </div>
+                  <Link
+                    to={`/quotations/${p.id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md transition-colors shrink-0"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    <span>Open</span>
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md p-3">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">Expenses</span>
+                    <span className="font-mono text-slate-800 tabular-nums">{formatCurrency(p.total_expenses, symbol)}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">Purchases</span>
+                    <span className="font-mono text-slate-800 tabular-nums">{formatCurrency(p.total_purchases, symbol)}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-600 font-medium">Total Cost</span>
+                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      {formatCurrency(p.total_project_cost, symbol)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">Contract</span>
+                    <span className="font-mono text-slate-900 tabular-nums">{formatCurrency(p.contract_amount, symbol)}</span>
+                  </div>
+                  <div className="col-span-2 flex justify-between gap-2 pt-1.5 border-t border-slate-200">
+                    <span className="font-semibold text-slate-800">Profit / Loss</span>
+                    <span
+                      className={`font-mono font-bold tabular-nums ${
+                        p.profit_loss >= 0 ? 'text-emerald-700' : 'text-red-700'
+                      }`}
+                    >
+                      {formatCurrency(p.profit_loss, symbol)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
@@ -90,19 +155,21 @@ export function QuotationsPage() {
                 <th className="py-3 px-4 text-right">Expenses</th>
                 <th className="py-3 px-4 text-right">Purchases</th>
                 <th className="py-3 px-4 text-right">Total Cost</th>
+                <th className="py-3 px-4 text-right">Contract Amt</th>
+                <th className="py-3 px-4 text-right">Profit / Loss</th>
                 <th className="py-3 px-4 text-right">Document</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-sm">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">
+                  <td colSpan={9} className="py-8 text-center text-slate-400">
                     Loading projects...
                   </td>
                 </tr>
               ) : projects.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-500">
+                  <td colSpan={9} className="py-10 text-center text-slate-500">
                     No matching projects found.
                   </td>
                 </tr>
@@ -129,6 +196,16 @@ export function QuotationsPage() {
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                       {formatCurrency(p.total_project_cost, symbol)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
+                      {formatCurrency(p.contract_amount, symbol)}
+                    </td>
+                    <td
+                      className={`py-3.5 px-4 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                        p.profit_loss >= 0 ? 'text-emerald-700' : 'text-red-700'
+                      }`}
+                    >
+                      {formatCurrency(p.profit_loss, symbol)}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Link

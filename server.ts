@@ -34,8 +34,9 @@ async function startServer(): Promise<void> {
 
   app.use('/api', apiRouter);
 
-  const isProd = process.env.NODE_ENV === 'production';
+  const isRailway = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID);
   const distDir = path.resolve(process.cwd(), 'dist');
+  const isProd = process.env.NODE_ENV === 'production' || (isRailway && fs.existsSync(distDir));
 
   if (!isProd || !fs.existsSync(distDir)) {
     const hmrDisabled = process.env.DISABLE_HMR === 'true';
@@ -55,7 +56,7 @@ async function startServer(): Promise<void> {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`A-MIISAAN CONSTRUCTION CO. server running on http://0.0.0.0:${PORT}`);
+    console.log(`A-MIISAAN CONSTRUCTION CO. server running on http://0.0.0.0:${PORT} (mode=${isProd ? 'production' : 'dev'})`);
   });
 }
 

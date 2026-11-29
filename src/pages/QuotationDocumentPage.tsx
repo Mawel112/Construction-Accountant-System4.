@@ -80,28 +80,22 @@ export function QuotationDocumentPage() {
         ]),
         columnAlignments: { 5: 'right', 6: 'right' },
         summaryRows: [
-          { label: 'Project Budget (USD)', value: formatUsd(project.project_budget) },
-          { label: 'Direct Project Costs (USD)', value: formatUsd(project.direct_project_costs) },
+          { label: 'Total Expenses (USD)', value: formatUsd(project.total_expenses) },
+          { label: 'Total Purchases (USD)', value: formatUsd(project.total_purchases) },
+          { label: 'Total Project Cost (USD)', value: formatUsd(project.total_project_cost), highlight: 'navy' },
+          { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
           {
-            label: 'Gross Profit (USD)',
-            value: project.has_financial_data ? formatUsd(project.gross_profit) : '$0.00 (No financial data)',
-            highlight: !project.has_financial_data ? 'muted' : project.gross_profit >= 0 ? 'positive' : 'negative',
-          },
-          { label: 'Operating Expenses (USD)', value: formatUsd(project.operating_expenses) },
-          {
-            label: 'Net Profit / Loss (USD)',
-            value: project.has_financial_data ? formatUsd(project.net_profit) : '$0.00 (No financial data)',
-            highlight: !project.has_financial_data ? 'muted' : project.net_profit >= 0 ? 'positive' : 'negative',
-          },
-          { label: 'Contract Quote Value (USD)', value: formatUsd(project.contract_amount) },
-          { label: 'Actual Project Costs (USD)', value: formatUsd(project.actual_project_costs), highlight: 'navy' },
-          {
-            label: 'Remaining Budget (Budget − Cost)',
+            label: 'Remaining Budget (USD)',
             value: formatUsd(project.remaining_budget),
             highlight: project.remaining_budget >= 0 ? 'positive' : 'negative',
           },
+          {
+            label: 'Profit / Loss (USD)',
+            value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
+            highlight: !project.has_financial_data ? 'muted' : project.profit_loss >= 0 ? 'positive' : 'negative',
+          },
         ],
-        note: 'All grand totals are in USD ($). Gross Profit = Project Budget - Direct Costs. Net Profit = Gross Profit - Operating Expenses (Budget - Total Costs).',
+        note: 'All grand totals are in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount - Total Project Cost. Remaining Budget = Project Budget - Total Project Cost.',
       });
     } finally {
       setExporting(false);
@@ -116,7 +110,7 @@ export function QuotationDocumentPage() {
           <ArrowLeft className="w-4 h-4" /> All Project Quotations
         </Link>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
@@ -256,77 +250,57 @@ export function QuotationDocumentPage() {
           <div className="text-xs text-slate-600 max-w-sm space-y-1.5">
             <p className="font-semibold text-slate-800">Financial Calculation Note</p>
             <p>
-              All figures are calculated from verified project transactions in USD ($) without double-counting. Revenue includes only recognized contract receipts (never quotation amounts). Remaining Budget is tracked separately from Profit.
+              All totals are calculated from verified project transactions in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount − Total Project Cost. Remaining Budget = Project Budget − Total Project Cost.
             </p>
           </div>
 
-          <div className="w-full sm:w-84 bg-slate-50 border border-slate-200 rounded-md p-4 space-y-2 text-xs">
-            <div className="flex justify-between">
-              <span className="text-slate-600">Project Budget (USD)</span>
-              <span className="font-mono font-semibold text-emerald-700 tabular-nums">
-                {formatUsd(project.project_budget)}
+          <div className="w-full sm:w-80 bg-slate-50/70 border border-slate-200 rounded-md p-4 space-y-2.5 text-xs">
+            <div className="flex justify-between gap-4">
+              <span className="text-slate-600">Total Expenses (USD)</span>
+              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                {formatUsd(project.total_expenses)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Direct Project Costs (USD)</span>
-              <span className="font-mono font-semibold text-rose-700 tabular-nums">
-                {formatUsd(project.direct_project_costs)}
+            <div className="flex justify-between gap-4">
+              <span className="text-slate-600">Total Purchases (USD)</span>
+              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                {formatUsd(project.total_purchases)}
               </span>
             </div>
-            <div className="flex justify-between pt-1.5 border-t border-slate-200">
-              <span className="font-semibold text-slate-700">Gross Profit (USD)</span>
-              <span
-                className={`font-mono font-bold tabular-nums ${
-                  !project.has_financial_data
-                    ? 'text-slate-500'
-                    : project.gross_profit >= 0
-                    ? 'text-teal-700'
-                    : 'text-red-700'
-                }`}
-              >
-                {project.has_financial_data ? formatUsd(project.gross_profit) : '$0.00 (No data)'}
+            <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
+              <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
+              <span className="font-mono font-bold text-slate-900 tabular-nums">
+                {formatUsd(project.total_project_cost)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Operating Expenses (USD)</span>
-              <span className="font-mono font-semibold text-amber-700 tabular-nums">
-                {formatUsd(project.operating_expenses)}
-              </span>
-            </div>
-            <div className="flex justify-between pt-1.5 border-t border-slate-200">
-              <span className="font-bold text-[#0F2342]">Net Profit / Loss (USD)</span>
-              <span
-                className={`font-mono font-bold tabular-nums ${
-                  !project.has_financial_data
-                    ? 'text-slate-500'
-                    : project.net_profit >= 0
-                    ? 'text-emerald-700'
-                    : 'text-red-700'
-                }`}
-              >
-                {project.has_financial_data ? formatUsd(project.net_profit) : '$0.00 (No financial data)'}
-              </span>
-            </div>
-            <div className="flex justify-between pt-2 border-t border-slate-300">
-              <span className="text-slate-600">Contract Quote Amount (USD)</span>
+            <div className="flex justify-between gap-4">
+              <span className="text-slate-600">Contract Amount (USD)</span>
               <span className="font-mono font-semibold text-slate-900 tabular-nums">
                 {formatUsd(project.contract_amount)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Actual Project Costs (USD)</span>
-              <span className="font-mono font-semibold text-[#0F2342] tabular-nums">
-                {formatUsd(project.actual_project_costs)}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Remaining Budget (Budget − Cost)</span>
+            <div className="flex justify-between gap-4">
+              <span className="text-slate-600">Remaining Budget (USD)</span>
               <span
-                className={`font-mono font-bold tabular-nums ${
-                  project.remaining_budget >= 0 ? 'text-blue-700' : 'text-red-700'
+                className={`font-mono font-semibold tabular-nums ${
+                  project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-600'
                 }`}
               >
                 {formatUsd(project.remaining_budget)}
+              </span>
+            </div>
+            <div className="flex justify-between gap-4 pt-2 border-t border-slate-200 text-[13px]">
+              <span className="font-bold text-slate-900">Profit / Loss (USD)</span>
+              <span
+                className={`font-mono font-bold tabular-nums ${
+                  !project.has_financial_data
+                    ? 'text-slate-500'
+                    : project.profit_loss >= 0
+                    ? 'text-emerald-600'
+                    : 'text-red-600'
+                }`}
+              >
+                {project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00'}
               </span>
             </div>
           </div>

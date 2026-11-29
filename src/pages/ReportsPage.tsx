@@ -70,6 +70,7 @@ interface ProfitLossReportData {
     contractAmount: number;
     recognizedRevenue: number;
     pendingRevenue: number;
+    totalExpenses: number;
     directExpenses: number;
     materialsConsumed: number;
     totalPurchases: number;
@@ -79,6 +80,7 @@ interface ProfitLossReportData {
     netProfit: number;
     projectBudget: number;
     actualProjectCosts: number;
+    totalProjectCost: number;
     remainingBudget: number;
     deduplicatedCount: number;
     deduplicatedAmount: number;
@@ -130,21 +132,22 @@ const REPORT_COLUMNS: Record<ReportType, ColumnDef[]> = {
   'all-projects': [
     { key: 'code', label: 'Code' },
     { key: 'name', label: 'Project Name' },
-    { key: 'revenue', label: 'Rec. Revenue (USD)', align: 'right' },
-    { key: 'direct_costs', label: 'Direct Costs (USD)', align: 'right' },
-    { key: 'operating', label: 'Operating Exp. (USD)', align: 'right' },
-    { key: 'net_profit', label: 'Net Profit (USD)', align: 'right' },
+    { key: 'expenses', label: 'Expenses (USD)', align: 'right' },
+    { key: 'purchases', label: 'Purchases (USD)', align: 'right' },
+    { key: 'total_cost', label: 'Total Cost (USD)', align: 'right' },
+    { key: 'contract', label: 'Contract Amt (USD)', align: 'right' },
     { key: 'budget', label: 'Budget (USD)', align: 'right' },
     { key: 'remaining', label: 'Rem. Budget (USD)', align: 'right' },
+    { key: 'net_profit', label: 'Profit / Loss (USD)', align: 'right' },
   ],
   'profit-loss': [
     { key: 'code', label: 'Code' },
     { key: 'name', label: 'Project Name' },
-    { key: 'revenue', label: 'Recognized Revenue', align: 'right' },
-    { key: 'direct_costs', label: 'Direct Costs', align: 'right' },
-    { key: 'gross_profit', label: 'Gross Profit', align: 'right' },
-    { key: 'operating', label: 'Operating Exp.', align: 'right' },
-    { key: 'net_profit', label: 'Net Profit / Loss', align: 'right' },
+    { key: 'contract', label: 'Contract Amount', align: 'right' },
+    { key: 'expenses', label: 'Total Expenses', align: 'right' },
+    { key: 'purchases', label: 'Total Purchases', align: 'right' },
+    { key: 'total_cost', label: 'Total Project Cost', align: 'right' },
+    { key: 'net_profit', label: 'Profit / Loss', align: 'right' },
     { key: 'remaining', label: 'Rem. Budget', align: 'right' },
   ],
 };
@@ -456,27 +459,22 @@ export function ReportsPage() {
           ),
           columnAlignments: columnAlignmentsForPdf,
           summaryRows: [
-            { label: 'Recognized Revenue (USD)', value: formatUsd(p.recognized_revenue) },
-            { label: 'Direct Project Costs (USD)', value: formatUsd(p.direct_project_costs) },
+            { label: 'Total Expenses (USD)', value: formatUsd(p.total_expenses) },
+            { label: 'Total Purchases (USD)', value: formatUsd(p.total_purchases) },
+            { label: 'Total Project Cost (USD)', value: formatUsd(p.total_project_cost), highlight: 'navy' },
+            { label: 'Contract Amount (USD)', value: formatUsd(p.contract_amount) },
             {
-              label: 'Gross Profit (USD)',
-              value: p.has_financial_data ? formatUsd(p.gross_profit) : '$0.00 (No financial data)',
-              highlight: !p.has_financial_data ? 'muted' : p.gross_profit >= 0 ? 'positive' : 'negative',
-            },
-            { label: 'Operating Expenses (USD)', value: formatUsd(p.operating_expenses) },
-            {
-              label: 'Net Profit / Loss (USD)',
-              value: p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No financial data)',
-              highlight: !p.has_financial_data ? 'muted' : p.net_profit >= 0 ? 'positive' : 'negative',
-            },
-            { label: 'Actual Project Costs (USD)', value: formatUsd(p.actual_project_costs), highlight: 'navy' },
-            {
-              label: 'Remaining Budget (Not Profit)',
+              label: 'Remaining Budget (USD)',
               value: formatUsd(p.remaining_budget),
               highlight: p.remaining_budget >= 0 ? 'positive' : 'negative',
             },
+            {
+              label: 'Profit / Loss (USD)',
+              value: p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No financial data)',
+              highlight: !p.has_financial_data ? 'muted' : p.net_profit >= 0 ? 'positive' : 'negative',
+            },
           ],
-          note: 'All grand totals are in USD ($). Revenue comes strictly from recognized contract receipts (not quotations). Gross Profit = Revenue - Direct Costs. Net Profit = Gross Profit - Operating Expenses.',
+          note: 'All grand totals are in USD ($). Total Project Cost = Total Expenses + Total Purchases. Remaining Budget = Project Budget − Total Project Cost. Profit / Loss = Contract Amount − Total Project Cost.',
         });
       } else if (reportType === 'daily-expenses' && dailyReport) {
         const projLabel =
@@ -615,18 +613,20 @@ export function ReportsPage() {
                   return p.project_code;
                 case 'name':
                   return p.project_name;
-                case 'revenue':
-                  return formatUsd(p.recognized_revenue);
-                case 'direct_costs':
-                  return formatUsd(p.direct_project_costs);
-                case 'operating':
-                  return formatUsd(p.operating_expenses);
-                case 'net_profit':
-                  return p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No data)';
+                case 'expenses':
+                  return formatUsd(p.total_expenses);
+                case 'purchases':
+                  return formatUsd(p.total_purchases);
+                case 'total_cost':
+                  return formatUsd(p.total_project_cost);
+                case 'contract':
+                  return formatUsd(p.contract_amount);
                 case 'budget':
                   return formatUsd(p.project_budget);
                 case 'remaining':
                   return formatUsd(p.remaining_budget);
+                case 'net_profit':
+                  return p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No data)';
                 default:
                   return '';
               }
@@ -634,27 +634,23 @@ export function ReportsPage() {
           ),
           columnAlignments: columnAlignmentsForPdf,
           summaryRows: [
-            { label: 'Recognized Revenue (USD)', value: formatUsd(allReport.totals.recognizedRevenue) },
-            { label: 'Direct Project Costs (USD)', value: formatUsd(allReport.totals.directCosts) },
+            { label: 'Total Expenses (USD)', value: formatUsd(allReport.totals.totalExpenses) },
+            { label: 'Total Purchases (USD)', value: formatUsd(allReport.totals.totalPurchases) },
+            { label: 'Total Project Cost (USD)', value: formatUsd(allReport.totals.totalCost), highlight: 'navy' },
+            { label: 'Total Contract Amount (USD)', value: formatUsd(allReport.totals.contractAmount) },
+            { label: 'Total Allocated Budget (USD)', value: formatUsd(allReport.totals.projectBudget) },
             {
-              label: 'Gross Profit (USD)',
-              value: allReport.totals.hasFinancialData ? formatUsd(allReport.totals.grossProfit) : '$0.00 (No data)',
-              highlight: !allReport.totals.hasFinancialData ? 'muted' : allReport.totals.grossProfit >= 0 ? 'positive' : 'negative',
-            },
-            { label: 'Operating Expenses (USD)', value: formatUsd(allReport.totals.operatingExpenses) },
-            {
-              label: 'Net Profit / Loss (USD)',
-              value: allReport.totals.hasFinancialData ? formatUsd(allReport.totals.netProfit) : '$0.00 (No financial data)',
-              highlight: !allReport.totals.hasFinancialData ? 'muted' : allReport.totals.netProfit >= 0 ? 'positive' : 'negative',
-            },
-            { label: 'Total Budget (USD)', value: formatUsd(allReport.totals.projectBudget) },
-            { label: 'Actual Costs (USD)', value: formatUsd(allReport.totals.totalCost), highlight: 'navy' },
-            {
-              label: 'Remaining Budget (Not Profit)',
+              label: 'Remaining Portfolio Budget (USD)',
               value: formatUsd(allReport.totals.remainingBudget),
               highlight: allReport.totals.remainingBudget >= 0 ? 'positive' : 'negative',
             },
+            {
+              label: 'Total Profit / Loss (USD)',
+              value: allReport.totals.hasFinancialData ? formatUsd(allReport.totals.netProfit) : '$0.00 (No financial data)',
+              highlight: !allReport.totals.hasFinancialData ? 'muted' : allReport.totals.netProfit >= 0 ? 'positive' : 'negative',
+            },
           ],
+          note: 'All grand totals are in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount − Total Project Cost.',
         });
       } else if (reportType === 'profit-loss' && pnlReport) {
         const s = pnlReport.summary;
@@ -662,7 +658,7 @@ export function ReportsPage() {
         await exportA4Pdf({
           filename: `Profit_And_Loss_Statement_${today}.pdf`,
           company: activeCompany,
-          documentTitle: 'PROFIT & LOSS STATEMENT (GAAP)',
+          documentTitle: 'PROFIT & LOSS STATEMENT',
           subtitle: scopeLabel,
           documentDate: today,
           preparedBy,
@@ -682,14 +678,14 @@ export function ReportsPage() {
                   return p.project_code;
                 case 'name':
                   return p.project_name;
-                case 'revenue':
-                  return formatUsd(p.recognized_revenue);
-                case 'direct_costs':
-                  return formatUsd(p.direct_project_costs);
-                case 'gross_profit':
-                  return p.has_financial_data ? formatUsd(p.gross_profit) : '$0.00 (No data)';
-                case 'operating':
-                  return formatUsd(p.operating_expenses);
+                case 'contract':
+                  return formatUsd(p.contract_amount);
+                case 'expenses':
+                  return formatUsd(p.total_expenses);
+                case 'purchases':
+                  return formatUsd(p.total_purchases);
+                case 'total_cost':
+                  return formatUsd(p.total_project_cost);
                 case 'net_profit':
                   return p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No financial data)';
                 case 'remaining':
@@ -701,27 +697,22 @@ export function ReportsPage() {
           ),
           columnAlignments: columnAlignmentsForPdf,
           summaryRows: [
-            { label: 'Project Budget (USD)', value: formatUsd(s.projectBudget) },
-            { label: 'Less: Direct Project Costs', value: formatUsd(s.directProjectCosts) },
+            { label: 'Total Expenses (USD)', value: formatUsd(s.totalExpenses) },
+            { label: 'Total Purchases (USD)', value: formatUsd(s.totalPurchases) },
+            { label: 'Total Project Cost (USD)', value: formatUsd(s.totalProjectCost ?? s.actualProjectCosts), highlight: 'navy' },
+            { label: 'Contract Amount (USD)', value: formatUsd(s.contractAmount) },
             {
-              label: '= Gross Profit (USD)',
-              value: pnlReport.hasFinancialData ? formatUsd(s.grossProfit) : '$0.00 (No financial data)',
-              highlight: !pnlReport.hasFinancialData ? 'muted' : s.grossProfit >= 0 ? 'positive' : 'negative',
+              label: 'Remaining Budget (USD)',
+              value: formatUsd(s.remainingBudget),
+              highlight: s.remainingBudget >= 0 ? 'positive' : 'negative',
             },
-            { label: 'Less: Operating Expenses', value: formatUsd(s.operatingExpenses) },
             {
-              label: '= Net Profit / Loss (Budget − Cost)',
+              label: 'Profit / Loss (USD)',
               value: pnlReport.hasFinancialData ? formatUsd(s.netProfit) : '$0.00 (No financial data)',
               highlight: !pnlReport.hasFinancialData ? 'muted' : s.netProfit >= 0 ? 'positive' : 'negative',
             },
-            { label: 'Recognized Revenue (Reference)', value: formatUsd(s.recognizedRevenue) },
-            {
-              label: 'Remaining Budget (Budget − Cost)',
-              value: formatUsd(s.remainingBudget),
-              highlight: s.remainingBudget >= 0 ? 'navy' : 'negative',
-            },
           ],
-          note: 'Gross Profit = Project Budget - Direct Project Costs. Net Profit = Gross Profit - Operating Expenses (= Project Budget - Total Actual Costs). Direct Project Costs exclude duplicated supplier invoices.',
+          note: 'All grand totals are in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount − Total Project Cost. Remaining Budget = Project Budget − Total Project Cost.',
         });
       }
     } finally {
@@ -784,11 +775,11 @@ export function ReportsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
           >
             <Printer className="w-4 h-4" />
             <span>Print A4 ({orientation === 'portrait' ? 'Vertical' : 'Horizontal'})</span>
@@ -1127,7 +1118,7 @@ export function ReportsPage() {
 
       {/* A4 Printable Preview Frame */}
       <div
-        className={`print-container bg-white border border-slate-200 rounded-lg p-6 sm:p-8 mx-auto shadow-sm transition-all ${
+        className={`print-container bg-white border border-slate-200 rounded-lg p-4 sm:p-8 mx-auto shadow-sm transition-all ${
           orientation === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
         }`}
       >
@@ -1291,41 +1282,41 @@ export function ReportsPage() {
                 <div className="flex justify-end">
                   <div className="w-full sm:w-84 bg-slate-50 border border-slate-200 rounded-md p-3.5 space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Recognized Revenue (USD)</span>
-                      <span className="font-mono font-semibold text-emerald-700 tabular-nums">
-                        {formatUsd(projReport.project.recognized_revenue)}
+                      <span className="text-slate-600">Total Expenses (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(projReport.project.total_expenses)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Direct Project Costs (USD)</span>
-                      <span className="font-mono font-semibold text-rose-700 tabular-nums">
-                        {formatUsd(projReport.project.direct_project_costs)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-1 border-t border-slate-200">
-                      <span className="font-semibold text-slate-700">Gross Profit (USD)</span>
-                      <span
-                        className={`font-mono font-bold tabular-nums ${
-                          !projReport.project.has_financial_data
-                            ? 'text-slate-500'
-                            : projReport.project.gross_profit >= 0
-                            ? 'text-teal-700'
-                            : 'text-red-700'
-                        }`}
-                      >
-                        {projReport.project.has_financial_data
-                          ? formatUsd(projReport.project.gross_profit)
-                          : '$0.00 (No data)'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Operating Expenses (USD)</span>
-                      <span className="font-mono font-semibold text-amber-700 tabular-nums">
-                        {formatUsd(projReport.project.operating_expenses)}
+                      <span className="text-slate-600">Total Purchases (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(projReport.project.total_purchases)}
                       </span>
                     </div>
                     <div className="flex justify-between pt-1.5 border-t border-slate-200">
-                      <span className="font-bold text-[#0F2342]">Net Profit / Loss (USD)</span>
+                      <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
+                      <span className="font-mono font-bold text-[#0F2342] tabular-nums">
+                        {formatUsd(projReport.project.total_project_cost)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Contract Amount (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(projReport.project.contract_amount)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Remaining Budget (USD)</span>
+                      <span
+                        className={`font-mono font-bold tabular-nums ${
+                          projReport.project.remaining_budget >= 0 ? 'text-emerald-700' : 'text-red-700'
+                        }`}
+                      >
+                        {formatUsd(projReport.project.remaining_budget)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between pt-1.5 border-t border-slate-300">
+                      <span className="font-bold text-[#0F2342]">Profit / Loss (USD)</span>
                       <span
                         className={`font-mono font-bold tabular-nums ${
                           !projReport.project.has_financial_data
@@ -1338,22 +1329,6 @@ export function ReportsPage() {
                         {projReport.project.has_financial_data
                           ? formatUsd(projReport.project.net_profit)
                           : '$0.00 (No financial data)'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-1.5 border-t border-slate-300">
-                      <span className="text-slate-600">Actual Project Costs (USD)</span>
-                      <span className="font-mono font-semibold text-[#0F2342] tabular-nums">
-                        {formatUsd(projReport.project.actual_project_costs)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Remaining Budget (Not Profit)</span>
-                      <span
-                        className={`font-mono font-bold tabular-nums ${
-                          projReport.project.remaining_budget >= 0 ? 'text-blue-700' : 'text-red-700'
-                        }`}
-                      >
-                        {formatUsd(projReport.project.remaining_budget)}
                       </span>
                     </div>
                   </div>
@@ -1693,37 +1668,28 @@ export function ReportsPage() {
                                       </span>
                                     </td>
                                   );
-                                case 'revenue':
+                                case 'expenses':
                                   return (
-                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-emerald-700 tabular-nums whitespace-nowrap">
-                                      {formatUsd(p.recognized_revenue)}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.total_expenses)}
                                     </td>
                                   );
-                                case 'direct_costs':
+                                case 'purchases':
                                   return (
-                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-rose-700 tabular-nums whitespace-nowrap">
-                                      {formatUsd(p.direct_project_costs)}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.total_purchases)}
                                     </td>
                                   );
-                                case 'operating':
+                                case 'total_cost':
                                   return (
-                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-amber-700 tabular-nums whitespace-nowrap">
-                                      {formatUsd(p.operating_expenses)}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono font-semibold text-rose-700 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.total_project_cost)}
                                     </td>
                                   );
-                                case 'net_profit':
+                                case 'contract':
                                   return (
-                                    <td
-                                      key={col.key}
-                                      className={`py-1.5 px-2.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
-                                        !p.has_financial_data
-                                          ? 'text-slate-500 font-normal'
-                                          : p.net_profit >= 0
-                                          ? 'text-emerald-700'
-                                          : 'text-red-700'
-                                      }`}
-                                    >
-                                      {p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No data)'}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-slate-900 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.contract_amount)}
                                     </td>
                                   );
                                 case 'budget':
@@ -1743,6 +1709,21 @@ export function ReportsPage() {
                                       {formatUsd(p.remaining_budget)}
                                     </td>
                                   );
+                                case 'net_profit':
+                                  return (
+                                    <td
+                                      key={col.key}
+                                      className={`py-1.5 px-2.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                                        !p.has_financial_data
+                                          ? 'text-slate-500 font-normal'
+                                          : p.net_profit >= 0
+                                          ? 'text-emerald-700'
+                                          : 'text-red-700'
+                                      }`}
+                                    >
+                                      {p.has_financial_data ? formatUsd(p.net_profit) : '$0.00 (No data)'}
+                                    </td>
+                                  );
                                 default:
                                   return null;
                               }
@@ -1757,41 +1738,47 @@ export function ReportsPage() {
                 <div className="flex justify-end">
                   <div className="w-full sm:w-84 bg-slate-50 border border-slate-200 rounded-md p-3.5 space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Recognized Revenue (USD)</span>
-                      <span className="font-mono font-semibold text-emerald-700 tabular-nums">
-                        {formatUsd(allReport.totals.recognizedRevenue)}
+                      <span className="text-slate-600">Total Expenses (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(allReport.totals.totalExpenses)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Direct Project Costs (USD)</span>
-                      <span className="font-mono font-semibold text-rose-700 tabular-nums">
-                        {formatUsd(allReport.totals.directCosts)}
+                      <span className="text-slate-600">Total Purchases (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(allReport.totals.totalPurchases)}
                       </span>
                     </div>
                     <div className="flex justify-between pt-1 border-t border-slate-200">
-                      <span className="font-semibold text-slate-700">Gross Profit (USD)</span>
+                      <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
+                      <span className="font-mono font-bold text-[#0F2342] tabular-nums">
+                        {formatUsd(allReport.totals.totalCost)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Total Contract Amount (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(allReport.totals.contractAmount)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Total Allocated Budget (USD)</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        {formatUsd(allReport.totals.projectBudget)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Remaining Portfolio Budget (USD)</span>
                       <span
                         className={`font-mono font-bold tabular-nums ${
-                          !allReport.totals.hasFinancialData
-                            ? 'text-slate-500'
-                            : allReport.totals.grossProfit >= 0
-                            ? 'text-teal-700'
-                            : 'text-red-700'
+                          allReport.totals.remainingBudget >= 0 ? 'text-emerald-700' : 'text-red-700'
                         }`}
                       >
-                        {allReport.totals.hasFinancialData
-                          ? formatUsd(allReport.totals.grossProfit)
-                          : '$0.00 (No data)'}
+                        {formatUsd(allReport.totals.remainingBudget)}
                       </span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Operating Expenses (USD)</span>
-                      <span className="font-mono font-semibold text-amber-700 tabular-nums">
-                        {formatUsd(allReport.totals.operatingExpenses)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-1 border-t border-slate-200">
-                      <span className="font-bold text-[#0F2342]">Net Profit / Loss (USD)</span>
+                    <div className="flex justify-between pt-1.5 border-t border-slate-300">
+                      <span className="font-bold text-[#0F2342]">Profit / Loss (USD)</span>
                       <span
                         className={`font-mono font-bold tabular-nums ${
                           !allReport.totals.hasFinancialData
@@ -1804,22 +1791,6 @@ export function ReportsPage() {
                         {allReport.totals.hasFinancialData
                           ? formatUsd(allReport.totals.netProfit)
                           : '$0.00 (No financial data)'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-1.5 border-t border-slate-300">
-                      <span className="text-slate-600">Total Allocated Budget (USD)</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        {formatUsd(allReport.totals.projectBudget)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Remaining Portfolio Budget (Not Profit)</span>
-                      <span
-                        className={`font-mono font-bold tabular-nums ${
-                          allReport.totals.remainingBudget >= 0 ? 'text-blue-700' : 'text-red-700'
-                        }`}
-                      >
-                        {formatUsd(allReport.totals.remainingBudget)}
                       </span>
                     </div>
                   </div>
@@ -1865,79 +1836,39 @@ export function ReportsPage() {
                 {/* Structured Income Statement */}
                 <div className="border border-slate-300 rounded-md overflow-hidden text-xs">
                   <div className="bg-[#0F2342] text-white font-bold px-3.5 py-2 uppercase tracking-wider text-[11px]">
-                    Income Statement (USD Base)
+                    Profit &amp; Loss Summary (Contract Amount − Total Project Cost)
                   </div>
                   <div className="divide-y divide-slate-200">
                     <div className="flex justify-between px-3.5 py-2 bg-emerald-50/40">
-                      <span className="font-semibold text-slate-800">Total Project Budget (USD)</span>
-                      <span className="font-mono font-bold text-emerald-700 tabular-nums">
-                        {formatUsd(pnlReport.summary.projectBudget)}
+                      <span className="font-semibold text-slate-800">Total Contract Amount (USD)</span>
+                      <span className="font-mono font-bold text-slate-900 tabular-nums">
+                        {formatUsd(pnlReport.summary.contractAmount)}
                       </span>
                     </div>
 
-                    <div className="px-3.5 py-2 bg-slate-50 font-semibold text-slate-700">
-                      Less: Direct Project Costs
+                    <div className="flex justify-between px-3.5 py-2">
+                      <span className="text-slate-700">Less: Total Expenses (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(pnlReport.summary.totalExpenses)}
+                      </span>
                     </div>
-                    {pnlReport.directCostBreakdown.length === 0 ? (
-                      <div className="flex justify-between px-6 py-1.5 text-slate-500">
-                        <span>No direct project costs recorded</span>
-                        <span className="font-mono">$0.00</span>
-                      </div>
-                    ) : (
-                      pnlReport.directCostBreakdown.map((item) => (
-                        <div key={item.category} className="flex justify-between px-6 py-1.5 text-slate-700">
-                          <span>{item.category}</span>
-                          <span className="font-mono tabular-nums">{formatUsd(item.amount)}</span>
-                        </div>
-                      ))
-                    )}
+
+                    <div className="flex justify-between px-3.5 py-2">
+                      <span className="text-slate-700">Less: Total Purchases (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(pnlReport.summary.totalPurchases)}
+                      </span>
+                    </div>
+
                     <div className="flex justify-between px-3.5 py-2 bg-rose-50/40 font-semibold">
-                      <span className="text-slate-800">Total Direct Project Costs</span>
+                      <span className="text-slate-900">Total Project Cost (Expenses + Purchases)</span>
                       <span className="font-mono text-rose-700 tabular-nums">
-                        ({formatUsd(pnlReport.summary.directProjectCosts)})
+                        ({formatUsd(pnlReport.summary.totalProjectCost ?? pnlReport.summary.actualProjectCosts)})
                       </span>
                     </div>
 
                     <div className="flex justify-between px-3.5 py-2.5 bg-slate-100 font-bold text-sm">
-                      <span className="text-[#0F2342]">Gross Profit (Budget − Direct Costs)</span>
-                      <span
-                        className={`font-mono tabular-nums ${
-                          !pnlReport.hasFinancialData
-                            ? 'text-slate-500'
-                            : pnlReport.summary.grossProfit >= 0
-                            ? 'text-teal-700'
-                            : 'text-red-700'
-                        }`}
-                      >
-                        {pnlReport.hasFinancialData ? formatUsd(pnlReport.summary.grossProfit) : '$0.00 (No financial data)'}
-                      </span>
-                    </div>
-
-                    <div className="px-3.5 py-2 bg-slate-50 font-semibold text-slate-700">
-                      Less: Operating Expenses
-                    </div>
-                    {pnlReport.operatingExpenseBreakdown.length === 0 ? (
-                      <div className="flex justify-between px-6 py-1.5 text-slate-500">
-                        <span>No operating expenses recorded</span>
-                        <span className="font-mono">$0.00</span>
-                      </div>
-                    ) : (
-                      pnlReport.operatingExpenseBreakdown.map((item) => (
-                        <div key={item.category} className="flex justify-between px-6 py-1.5 text-slate-700">
-                          <span>{item.category}</span>
-                          <span className="font-mono tabular-nums">{formatUsd(item.amount)}</span>
-                        </div>
-                      ))
-                    )}
-                    <div className="flex justify-between px-3.5 py-2 bg-amber-50/40 font-semibold">
-                      <span className="text-slate-800">Total Operating Expenses</span>
-                      <span className="font-mono text-amber-700 tabular-nums">
-                        ({formatUsd(pnlReport.summary.operatingExpenses)})
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between px-3.5 py-3 bg-[#0F2342]/5 font-bold text-sm">
-                      <span className="text-[#0F2342]">Net Profit / Loss (Gross Profit − Operating Expenses)</span>
+                      <span className="text-[#0F2342]">Profit / Loss (Contract Amount − Total Project Cost)</span>
                       <span
                         className={`font-mono tabular-nums ${
                           !pnlReport.hasFinancialData
@@ -1993,37 +1924,28 @@ export function ReportsPage() {
                                       <span className="block text-[10px] text-slate-500">{p.status}</span>
                                     </td>
                                   );
-                                case 'revenue':
+                                case 'contract':
                                   return (
-                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-emerald-700 tabular-nums whitespace-nowrap">
-                                      {formatUsd(p.recognized_revenue)}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-slate-900 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.contract_amount)}
                                     </td>
                                   );
-                                case 'direct_costs':
+                                case 'expenses':
                                   return (
-                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-rose-700 tabular-nums whitespace-nowrap">
-                                      {formatUsd(p.direct_project_costs)}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.total_expenses)}
                                     </td>
                                   );
-                                case 'gross_profit':
+                                case 'purchases':
                                   return (
-                                    <td
-                                      key={col.key}
-                                      className={`py-1.5 px-2.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
-                                        !p.has_financial_data
-                                          ? 'text-slate-500 font-normal'
-                                          : p.gross_profit >= 0
-                                          ? 'text-teal-700'
-                                          : 'text-red-700'
-                                      }`}
-                                    >
-                                      {p.has_financial_data ? formatUsd(p.gross_profit) : '$0.00 (No data)'}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.total_purchases)}
                                     </td>
                                   );
-                                case 'operating':
+                                case 'total_cost':
                                   return (
-                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono text-amber-700 tabular-nums whitespace-nowrap">
-                                      {formatUsd(p.operating_expenses)}
+                                    <td key={col.key} className="py-1.5 px-2.5 text-right font-mono font-semibold text-rose-700 tabular-nums whitespace-nowrap">
+                                      {formatUsd(p.total_project_cost)}
                                     </td>
                                   );
                                 case 'net_profit':
@@ -2063,32 +1985,55 @@ export function ReportsPage() {
                   </table>
                 </div>
 
-                {/* Separate Budget Tracking Box */}
+                {/* 6-Row Financial Summary Box */}
                 <div className="flex justify-end">
                   <div className="w-full sm:w-84 bg-slate-50 border border-slate-200 rounded-md p-3.5 space-y-1.5 text-xs">
-                    <div className="font-bold text-[#0F2342] uppercase tracking-wide text-[10px] mb-1">
-                      Budget Control Summary (Separate from Profit)
-                    </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Total Project Budget (USD)</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        {formatUsd(pnlReport.summary.projectBudget)}
+                      <span className="text-slate-600">Total Expenses (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(pnlReport.summary.totalExpenses)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Actual Project Costs (USD)</span>
-                      <span className="font-mono font-semibold text-rose-700 tabular-nums">
-                        {formatUsd(pnlReport.summary.actualProjectCosts)}
+                      <span className="text-slate-600">Total Purchases (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(pnlReport.summary.totalPurchases)}
                       </span>
                     </div>
                     <div className="flex justify-between pt-1.5 border-t border-slate-200">
-                      <span className="font-bold text-slate-800">Remaining Project Budget</span>
+                      <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
+                      <span className="font-mono font-bold text-[#0F2342] tabular-nums">
+                        {formatUsd(pnlReport.summary.totalProjectCost ?? pnlReport.summary.actualProjectCosts)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Contract Amount (USD)</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {formatUsd(pnlReport.summary.contractAmount)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Remaining Budget (USD)</span>
                       <span
                         className={`font-mono font-bold tabular-nums ${
-                          pnlReport.summary.remainingBudget >= 0 ? 'text-blue-700' : 'text-red-700'
+                          pnlReport.summary.remainingBudget >= 0 ? 'text-emerald-700' : 'text-red-700'
                         }`}
                       >
                         {formatUsd(pnlReport.summary.remainingBudget)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between pt-1.5 border-t border-slate-300">
+                      <span className="font-bold text-[#0F2342]">Profit / Loss (USD)</span>
+                      <span
+                        className={`font-mono font-bold tabular-nums ${
+                          !pnlReport.hasFinancialData
+                            ? 'text-slate-500'
+                            : pnlReport.summary.netProfit >= 0
+                            ? 'text-emerald-700'
+                            : 'text-red-700'
+                        }`}
+                      >
+                        {pnlReport.hasFinancialData ? formatUsd(pnlReport.summary.netProfit) : '$0.00 (No financial data)'}
                       </span>
                     </div>
                   </div>

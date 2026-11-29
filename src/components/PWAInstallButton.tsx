@@ -44,37 +44,39 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div className="w-full max-w-sm rounded-lg bg-white border border-slate-200 p-6 shadow-xl">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base font-bold text-[#0F2342]">Install A-MIISAAN App</h3>
+          <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+            <div className="min-h-full flex items-end sm:items-center justify-center">
+              <div className="w-full max-w-sm rounded-xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-base font-bold text-[#0F2342]">Install A-MIISAAN App</h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowIOSGuide(false)}
+                    className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                    aria-label="Close"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <ol className="mt-3 space-y-2 text-sm text-slate-600 list-decimal list-inside">
+                  <li>
+                    Tap the <strong>Share</strong> button in the Safari toolbar.
+                  </li>
+                  <li>
+                    Scroll down and tap <strong>Add to Home Screen</strong>.
+                  </li>
+                  <li>
+                    Tap <strong>Add</strong> to place the A-MIISAAN icon on your screen.
+                  </li>
+                </ol>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded"
-                  aria-label="Close"
+                  className="mt-5 w-full rounded-md bg-[#0F2342] hover:bg-[#17335e] py-2 text-sm font-medium text-white transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  Got it
                 </button>
               </div>
-              <ol className="mt-3 space-y-2 text-sm text-slate-600 list-decimal list-inside">
-                <li>
-                  Tap the <strong>Share</strong> button in the Safari toolbar.
-                </li>
-                <li>
-                  Scroll down and tap <strong>Add to Home Screen</strong>.
-                </li>
-                <li>
-                  Tap <strong>Add</strong> to place the A-MIISAAN icon on your screen.
-                </li>
-              </ol>
-              <button
-                type="button"
-                onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full rounded-md bg-[#0F2342] hover:bg-[#17335e] py-2 text-sm font-medium text-white transition-colors"
-              >
-                Got it
-              </button>
             </div>
           </div>
         )}

@@ -860,229 +860,235 @@ export function SettingsPage() {
 
       {/* User Create / Edit Modal */}
       {userModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-lg shadow-xl my-8">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">
-                {editingUser ? `Edit User — ${editingUser.full_name}` : 'Create Staff Account'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setUserModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveUser} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={userForm.full_name}
-                    onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
-                  <input
-                    type="text"
-                    required
-                    value={userForm.username}
-                    onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-                  <input
-                    type="email"
-                    required
-                    value={userForm.email}
-                    onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
-                  />
-                </div>
-                {!editingUser && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Initial Password *</label>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={userForm.password}
-                      onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
-                  <select
-                    value={userForm.role}
-                    onChange={(e) => setUserForm({ ...userForm, role: e.target.value as 'admin' | 'accountant' })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
-                  >
-                    <option value="accountant">Accountant / Expense Entry</option>
-                    <option value="admin">Administrator</option>
-                  </select>
-                </div>
-                <div className="flex items-end pb-2">
-                  <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={userForm.is_active}
-                      onChange={(e) => setUserForm({ ...userForm, is_active: e.target.checked })}
-                      className="rounded border-slate-300 text-[#0F2342]"
-                    />
-                    <span>Account Active</span>
-                  </label>
-                </div>
-              </div>
-
-              {userForm.role === 'accountant' && (
-                <div className="border-t border-slate-200 pt-4 space-y-4">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-700 mb-2">Permitted System Modules</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {PERMISSION_LABELS.filter((p) => p.key !== 'settings').map((perm) => (
-                        <label key={perm.key} className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(userForm.permissions[perm.key])}
-                            onChange={(e) =>
-                              setUserForm({
-                                ...userForm,
-                                permissions: { ...userForm.permissions, [perm.key]: e.target.checked },
-                              })
-                            }
-                            className="rounded border-slate-300 text-[#0F2342]"
-                          />
-                          <span>{perm.label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-semibold text-slate-700 mb-2">Allowed Projects Scope</p>
-                    <div className="flex items-center gap-4 mb-2 text-xs">
-                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                        <input
-                          type="radio"
-                          checked={userForm.permissions.allowedProjectIds === 'all'}
-                          onChange={() =>
-                            setUserForm({
-                              ...userForm,
-                              permissions: { ...userForm.permissions, allowedProjectIds: 'all' },
-                            })
-                          }
-                        />
-                        <span>All Projects</span>
-                      </label>
-                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                        <input
-                          type="radio"
-                          checked={userForm.permissions.allowedProjectIds !== 'all'}
-                          onChange={() =>
-                            setUserForm({
-                              ...userForm,
-                              permissions: {
-                                ...userForm.permissions,
-                                allowedProjectIds: projects.map((p) => p.id),
-                              },
-                            })
-                          }
-                        />
-                        <span>Specific Projects Only</span>
-                      </label>
-                    </div>
-
-                    {userForm.permissions.allowedProjectIds !== 'all' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto border border-slate-200 rounded-md p-3 bg-slate-50">
-                        {projects.map((p) => (
-                          <label key={p.id} className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={
-                                Array.isArray(userForm.permissions.allowedProjectIds) &&
-                                userForm.permissions.allowedProjectIds.includes(p.id)
-                              }
-                              onChange={() => toggleProjectScope(p.id)}
-                            />
-                            <span className="font-mono font-semibold text-[#0F2342]">{p.project_code}</span>
-                            <span className="truncate">{p.project_name}</span>
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-2 flex items-center justify-end gap-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+          <div className="min-h-full flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <h3 className="text-base font-semibold text-slate-900">
+                  {editingUser ? `Edit User — ${editingUser.full_name}` : 'Create Staff Account'}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setUserModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                  className="text-slate-400 hover:text-slate-700 p-1"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingUser}
-                  className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
-                >
-                  {savingUser ? 'Saving...' : editingUser ? 'Save Changes' : 'Create User'}
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSaveUser} className="flex flex-col flex-1 min-h-0">
+                <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 overscroll-contain">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={userForm.full_name}
+                        onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                      <input
+                        type="text"
+                        required
+                        value={userForm.username}
+                        onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+                      <input
+                        type="email"
+                        required
+                        value={userForm.email}
+                        onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                      />
+                    </div>
+                    {!editingUser && (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Initial Password *</label>
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          value={userForm.password}
+                          onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
+                      <select
+                        value={userForm.role}
+                        onChange={(e) => setUserForm({ ...userForm, role: e.target.value as 'admin' | 'accountant' })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                      >
+                        <option value="accountant">Accountant / Expense Entry</option>
+                        <option value="admin">Administrator</option>
+                      </select>
+                    </div>
+                    <div className="flex items-end pb-2">
+                      <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={userForm.is_active}
+                          onChange={(e) => setUserForm({ ...userForm, is_active: e.target.checked })}
+                          className="rounded border-slate-300 text-[#0F2342]"
+                        />
+                        <span>Account Active</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {userForm.role === 'accountant' && (
+                    <div className="border-t border-slate-200 pt-4 space-y-4">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-700 mb-2">Permitted System Modules</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                          {PERMISSION_LABELS.filter((p) => p.key !== 'settings').map((perm) => (
+                            <label key={perm.key} className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(userForm.permissions[perm.key])}
+                                onChange={(e) =>
+                                  setUserForm({
+                                    ...userForm,
+                                    permissions: { ...userForm.permissions, [perm.key]: e.target.checked },
+                                  })
+                                }
+                                className="rounded border-slate-300 text-[#0F2342]"
+                              />
+                              <span>{perm.label}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold text-slate-700 mb-2">Allowed Projects Scope</p>
+                        <div className="flex flex-wrap items-center gap-4 mb-2 text-xs">
+                          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input
+                              type="radio"
+                              checked={userForm.permissions.allowedProjectIds === 'all'}
+                              onChange={() =>
+                                setUserForm({
+                                  ...userForm,
+                                  permissions: { ...userForm.permissions, allowedProjectIds: 'all' },
+                                })
+                              }
+                            />
+                            <span>All Projects</span>
+                          </label>
+                          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input
+                              type="radio"
+                              checked={userForm.permissions.allowedProjectIds !== 'all'}
+                              onChange={() =>
+                                setUserForm({
+                                  ...userForm,
+                                  permissions: {
+                                    ...userForm.permissions,
+                                    allowedProjectIds: projects.map((p) => p.id),
+                                  },
+                                })
+                              }
+                            />
+                            <span>Specific Projects Only</span>
+                          </label>
+                        </div>
+
+                        {userForm.permissions.allowedProjectIds !== 'all' && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto border border-slate-200 rounded-md p-3 bg-slate-50">
+                            {projects.map((p) => (
+                              <label key={p.id} className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={
+                                    Array.isArray(userForm.permissions.allowedProjectIds) &&
+                                    userForm.permissions.allowedProjectIds.includes(p.id)
+                                  }
+                                  onChange={() => toggleProjectScope(p.id)}
+                                />
+                                <span className="font-mono font-semibold text-[#0F2342]">{p.project_code}</span>
+                                <span className="truncate">{p.project_name}</span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setUserModalOpen(false)}
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingUser}
+                    className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                  >
+                    {savingUser ? 'Saving...' : editingUser ? 'Save Changes' : 'Create User'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* Change Password Modal */}
       {passwordTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg shadow-xl p-6">
-            <h3 className="text-base font-semibold text-slate-900 mb-1">
-              Change Password — {passwordTarget.full_name}
-            </h3>
-            <p className="text-xs text-slate-500 mb-4">Minimum 6 characters required.</p>
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
-              />
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPasswordTarget(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingPassword}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#0F2342] rounded-md disabled:opacity-50"
-                >
-                  {savingPassword ? 'Updating...' : 'Update Password'}
-                </button>
-              </div>
-            </form>
+        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+          <div className="min-h-full flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl p-5 sm:p-6 max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+              <h3 className="text-base font-semibold text-slate-900 mb-1">
+                Change Password — {passwordTarget.full_name}
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">Minimum 6 characters required.</p>
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter new password"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                />
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPasswordTarget(null)}
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingPassword}
+                    className="px-4 py-2 text-sm font-medium text-white bg-[#0F2342] rounded-md disabled:opacity-50"
+                  >
+                    {savingPassword ? 'Updating...' : 'Update Password'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

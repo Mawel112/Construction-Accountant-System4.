@@ -336,7 +336,7 @@ export function ExpensesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -344,7 +344,7 @@ export function ExpensesPage() {
               setImportFileName('');
               setImportOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
           >
             <Upload className="w-4 h-4" />
             <span>Import Excel / CSV</span>
@@ -443,9 +443,9 @@ export function ExpensesPage() {
         </div>
       </div>
 
-      {/* Table */}
+      {/* Expenses List & Table */}
       <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <span>
             Showing <strong className="text-slate-900">{expenses.length}</strong> expense record(s)
           </span>
@@ -454,7 +454,85 @@ export function ExpensesPage() {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {loading ? (
+            <div className="p-4 space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="h-24 bg-slate-100 rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : expenses.length === 0 ? (
+            <div className="py-10 px-4 text-center text-sm text-slate-500">
+              No expenses recorded for the selected filters.
+            </div>
+          ) : (
+            expenses.map((exp) => (
+              <div key={exp.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono text-slate-500">{formatDisplayDate(exp.expense_date)}</span>
+                      <span className="font-mono font-semibold text-[#0F2342] bg-slate-100 px-1.5 py-0.5 rounded">
+                        {exp.project_code}
+                      </span>
+                      <span className="text-slate-500 truncate">{exp.project_name}</span>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold text-slate-900 break-words">{exp.description}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{exp.expense_type || 'Other Project Expenses'}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+                      {formatUsd(exp.usd_amount ?? exp.amount)}
+                    </p>
+                    {exp.currency === 'SH.' && (
+                      <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                        {formatShilling(exp.sh_amount ?? exp.original_amount)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {exp.notes && <p className="text-xs text-slate-600 bg-slate-50 rounded px-2.5 py-1.5">{exp.notes}</p>}
+
+                <div className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span>{exp.payment_method}</span>
+                    <span>·</span>
+                    <span className="font-mono">{exp.currency || 'USD'}</span>
+                    {exp.reference_number && (
+                      <>
+                        <span>·</span>
+                        <span className="font-mono truncate">Ref: {exp.reference_number}</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(exp)}
+                      className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                      title="Edit Expense"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(exp)}
+                      className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                      title="Delete Expense"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
@@ -546,301 +624,311 @@ export function ExpensesPage() {
 
       {/* Add / Edit Expense Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-lg shadow-xl">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">
-                {editingExpense ? 'Edit Expense Entry' : 'Record New Expense'}
-              </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-700 p-1">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Expense Date *</label>
-                  <input
-                    type="date"
-                    required
-                    value={form.expense_date}
-                    onChange={(e) => setForm({ ...form, expense_date: e.target.value })}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Project *</label>
-                  <select
-                    required
-                    value={form.project_id}
-                    onChange={(e) => setForm({ ...form, project_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                  >
-                    {projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.project_code} — {p.project_name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Expense Type *</label>
-                <select
-                  required
-                  value={form.expense_type}
-                  onChange={(e) => setForm({ ...form, expense_type: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                >
-                  <option value="" disabled>
-                    Select expense type...
-                  </option>
-                  {EXPENSE_TYPES.map((type, idx) => (
-                    <option key={type} value={type}>
-                      {idx + 1}. {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
-                <input
-                  type="text"
-                  required
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="e.g., Labor Payment"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Currency *</label>
-                  <select
-                    required
-                    value={form.currency}
-                    onChange={(e) => setForm({ ...form, currency: e.target.value as TransactionCurrency })}
-                    className="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                  >
-                    <option value="USD">USD ($) — US Dollar</option>
-                    <option value="SH.">SH. — Somaliland Shilling</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Amount ({form.currency === 'SH.' ? 'SH.' : 'USD $'}) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0.01"
-                    step="0.01"
-                    value={form.amount}
-                    onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                    placeholder={form.currency === 'SH.' ? '85000' : '500.00'}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Method *</label>
-                  <select
-                    value={form.payment_method}
-                    onChange={(e) => setForm({ ...form, payment_method: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                  >
-                    {PAYMENT_METHODS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {form.currency === 'SH.' && (
-                <div className="bg-slate-50 border border-slate-200 rounded-md px-3.5 py-2.5 flex items-center justify-between text-xs">
-                  <span className="text-slate-600">
-                    Converted USD (Rate: <span className="font-mono">1 USD = {exchangeRate.toLocaleString('en-US')} SH.</span>)
-                  </span>
-                  <span className="font-mono font-bold text-[#0F2342] text-sm tabular-nums">
-                    {formatUsd(convertShToUsd(Number(form.amount || 0), exchangeRate))}
-                  </span>
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Reference Number <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={form.reference_number}
-                  onChange={(e) => setForm({ ...form, reference_number: e.target.value })}
-                  placeholder="EXP-1008"
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Notes <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+          <div className="min-h-full flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <h3 className="text-base font-semibold text-slate-900">
+                  {editingExpense ? 'Edit Expense Entry' : 'Record New Expense'}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                  className="text-slate-400 hover:text-slate-700 p-1"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
-                >
-                  {saving ? 'Saving...' : editingExpense ? 'Update Expense' : 'Save Expense'}
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
+                <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 overscroll-contain">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Expense Date *</label>
+                      <input
+                        type="date"
+                        required
+                        value={form.expense_date}
+                        onChange={(e) => setForm({ ...form, expense_date: e.target.value })}
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Project *</label>
+                      <select
+                        required
+                        value={form.project_id}
+                        onChange={(e) => setForm({ ...form, project_id: e.target.value })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                      >
+                        {projects.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.project_code} — {p.project_name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Expense Type *</label>
+                    <select
+                      required
+                      value={form.expense_type}
+                      onChange={(e) => setForm({ ...form, expense_type: e.target.value })}
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                    >
+                      <option value="" disabled>
+                        Select expense type...
+                      </option>
+                      {EXPENSE_TYPES.map((type, idx) => (
+                        <option key={type} value={type}>
+                          {idx + 1}. {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
+                    <input
+                      type="text"
+                      required
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      placeholder="e.g., Labor Payment"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Currency *</label>
+                      <select
+                        required
+                        value={form.currency}
+                        onChange={(e) => setForm({ ...form, currency: e.target.value as TransactionCurrency })}
+                        className="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                      >
+                        <option value="USD">USD ($) — US Dollar</option>
+                        <option value="SH.">SH. — Somaliland Shilling</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Amount ({form.currency === 'SH.' ? 'SH.' : 'USD $'}) *
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        min="0.01"
+                        step="0.01"
+                        value={form.amount}
+                        onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                        placeholder={form.currency === 'SH.' ? '85000' : '500.00'}
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Method *</label>
+                      <select
+                        value={form.payment_method}
+                        onChange={(e) => setForm({ ...form, payment_method: e.target.value })}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                      >
+                        {PAYMENT_METHODS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {form.currency === 'SH.' && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-slate-600">
+                        Converted USD (Rate: <span className="font-mono">1 USD = {exchangeRate.toLocaleString('en-US')} SH.</span>)
+                      </span>
+                      <span className="font-mono font-bold text-[#0F2342] text-sm tabular-nums">
+                        {formatUsd(convertShToUsd(Number(form.amount || 0), exchangeRate))}
+                      </span>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Reference Number <span className="font-normal text-slate-400">(optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={form.reference_number}
+                      onChange={(e) => setForm({ ...form, reference_number: e.target.value })}
+                      placeholder="EXP-1008"
+                      className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Notes <span className="font-normal text-slate-400">(optional)</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={form.notes}
+                      onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                    />
+                  </div>
+                </div>
+
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : editingExpense ? 'Update Expense' : 'Save Expense'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* Excel / CSV Import Modal */}
       {importOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
-          <div className="w-full max-w-4xl bg-white border border-slate-200 rounded-lg shadow-xl my-8">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">Import Expenses from Excel / CSV</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Required columns: Date, Description, Project Code, Amount (optional: Currency [USD or SH.], Expense Type, Payment Method, Reference Number, Notes)
-                </p>
-              </div>
-              <button type="button" onClick={() => setImportOpen(false)} className="text-slate-400 hover:text-slate-700 p-1">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-md p-4">
-                <div>
-                  <p className="text-sm font-medium text-slate-900">
-                    {importFileName ? `Selected file: ${importFileName}` : 'Upload an .xlsx or .csv file to preview and validate'}
-                  </p>
+        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+          <div className="min-h-full flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-4xl bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-3 shrink-0">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-slate-900">Import Expenses from Excel / CSV</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    System checks project codes, converts SH. to USD (1 USD = {exchangeRate.toLocaleString('en-US')} SH.), and prevents duplicates.
+                    Required columns: Date, Description, Project Code, Amount (optional: Currency [USD or SH.], Expense Type, Payment Method, Reference Number, Notes)
                   </p>
                 </div>
-
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={downloadSampleTemplate}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Sample Template</span>
-                  </button>
-                  <label className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{validating ? 'Validating...' : 'Choose File'}</span>
-                    <input
-                      type="file"
-                      accept=".xlsx,.xls,.csv"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                      disabled={validating}
-                    />
-                  </label>
-                </div>
+                <button type="button" onClick={() => setImportOpen(false)} className="text-slate-400 hover:text-slate-700 p-1 shrink-0">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              {validationResult && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="border border-slate-200 rounded-md p-3">
-                      <span className="text-slate-500 block">Total Rows</span>
-                      <span className="text-lg font-bold font-mono text-slate-900">{validationResult.summary.total}</span>
-                    </div>
-                    <div className="border border-emerald-200 bg-emerald-50/40 rounded-md p-3">
-                      <span className="text-emerald-700 block">Valid &amp; Ready</span>
-                      <span className="text-lg font-bold font-mono text-emerald-700">{validationResult.summary.valid}</span>
-                    </div>
-                    <div className="border border-amber-200 bg-amber-50/40 rounded-md p-3">
-                      <span className="text-amber-700 block">Duplicates Skipped</span>
-                      <span className="text-lg font-bold font-mono text-amber-700">{validationResult.summary.duplicate}</span>
-                    </div>
-                    <div className="border border-red-200 bg-red-50/40 rounded-md p-3">
-                      <span className="text-red-700 block">Invalid Rows</span>
-                      <span className="text-lg font-bold font-mono text-red-700">{validationResult.summary.invalid}</span>
-                    </div>
+              <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 overscroll-contain">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-md p-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-900 break-words">
+                      {importFileName ? `Selected file: ${importFileName}` : 'Upload an .xlsx or .csv file to preview and validate'}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      System checks project codes, converts SH. to USD (1 USD = {exchangeRate.toLocaleString('en-US')} SH.), and prevents duplicates.
+                    </p>
                   </div>
 
-                  <div className="border border-slate-200 rounded-md overflow-x-auto max-h-72">
-                    <table className="w-full text-left border-collapse text-xs">
-                      <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
-                        <tr className="text-slate-600 font-semibold">
-                          <th className="py-2.5 px-3">Row</th>
-                          <th className="py-2.5 px-3">Date</th>
-                          <th className="py-2.5 px-3">Project</th>
-                          <th className="py-2.5 px-3">Expense Type</th>
-                          <th className="py-2.5 px-3">Description</th>
-                          <th className="py-2.5 px-3">Currency</th>
-                          <th className="py-2.5 px-3 text-right">Total (SH.)</th>
-                          <th className="py-2.5 px-3 text-right">Total (USD)</th>
-                          <th className="py-2.5 px-3">Validation Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200">
-                        {validationResult.rows.map((row) => (
-                          <tr key={row.rowNumber} className="hover:bg-slate-50">
-                            <td className="py-2 px-3 font-mono text-slate-500">#{row.rowNumber}</td>
-                            <td className="py-2 px-3 font-mono">{row.expense_date || '—'}</td>
-                            <td className="py-2 px-3 font-mono font-semibold text-[#0F2342]">{row.project_code || '—'}</td>
-                            <td className="py-2 px-3 text-slate-700 whitespace-nowrap">{row.expense_type || 'Other Project Expenses'}</td>
-                            <td className="py-2 px-3 text-slate-800">{row.description || '—'}</td>
-                            <td className="py-2 px-3 font-mono font-semibold text-slate-700">{row.currency || 'USD'}</td>
-                            <td className="py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap">
-                              {row.currency === 'SH.' ? formatShilling(row.sh_amount ?? row.original_amount) : '—'}
-                            </td>
-                            <td className="py-2 px-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
-                              {formatUsd(row.usd_amount ?? row.amount)}
-                            </td>
-                            <td className="py-2 px-3">
-                              {row.status === 'valid' ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                                  <CheckCircle2 className="w-3.5 h-3.5" /> Valid
-                                </span>
-                              ) : row.status === 'duplicate' ? (
-                                <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
-                                  <AlertTriangle className="w-3.5 h-3.5" /> Duplicate
-                                </span>
-                              ) : (
-                                <span className="text-red-700 font-medium">{row.errors.join('; ')}</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={downloadSampleTemplate}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Sample Template</span>
+                    </button>
+                    <label className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{validating ? 'Validating...' : 'Choose File'}</span>
+                      <input
+                        type="file"
+                        accept=".xlsx,.xls,.csv"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                        disabled={validating}
+                      />
+                    </label>
                   </div>
                 </div>
-              )}
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-200">
+                {validationResult && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      <div className="border border-slate-200 rounded-md p-3">
+                        <span className="text-slate-500 block">Total Rows</span>
+                        <span className="text-lg font-bold font-mono text-slate-900">{validationResult.summary.total}</span>
+                      </div>
+                      <div className="border border-emerald-200 bg-emerald-50/40 rounded-md p-3">
+                        <span className="text-emerald-700 block">Valid &amp; Ready</span>
+                        <span className="text-lg font-bold font-mono text-emerald-700">{validationResult.summary.valid}</span>
+                      </div>
+                      <div className="border border-amber-200 bg-amber-50/40 rounded-md p-3">
+                        <span className="text-amber-700 block">Duplicates Skipped</span>
+                        <span className="text-lg font-bold font-mono text-amber-700">{validationResult.summary.duplicate}</span>
+                      </div>
+                      <div className="border border-red-200 bg-red-50/40 rounded-md p-3">
+                        <span className="text-red-700 block">Invalid Rows</span>
+                        <span className="text-lg font-bold font-mono text-red-700">{validationResult.summary.invalid}</span>
+                      </div>
+                    </div>
+
+                    <div className="border border-slate-200 rounded-md overflow-x-auto max-h-72">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
+                          <tr className="text-slate-600 font-semibold">
+                            <th className="py-2.5 px-3">Row</th>
+                            <th className="py-2.5 px-3">Date</th>
+                            <th className="py-2.5 px-3">Project</th>
+                            <th className="py-2.5 px-3">Expense Type</th>
+                            <th className="py-2.5 px-3">Description</th>
+                            <th className="py-2.5 px-3">Currency</th>
+                            <th className="py-2.5 px-3 text-right">Total (SH.)</th>
+                            <th className="py-2.5 px-3 text-right">Total (USD)</th>
+                            <th className="py-2.5 px-3">Validation Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {validationResult.rows.map((row) => (
+                            <tr key={row.rowNumber} className="hover:bg-slate-50">
+                              <td className="py-2 px-3 font-mono text-slate-500">#{row.rowNumber}</td>
+                              <td className="py-2 px-3 font-mono">{row.expense_date || '—'}</td>
+                              <td className="py-2 px-3 font-mono font-semibold text-[#0F2342]">{row.project_code || '—'}</td>
+                              <td className="py-2 px-3 text-slate-700 whitespace-nowrap">{row.expense_type || 'Other Project Expenses'}</td>
+                              <td className="py-2 px-3 text-slate-800">{row.description || '—'}</td>
+                              <td className="py-2 px-3 font-mono font-semibold text-slate-700">{row.currency || 'USD'}</td>
+                              <td className="py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                                {row.currency === 'SH.' ? formatShilling(row.sh_amount ?? row.original_amount) : '—'}
+                              </td>
+                              <td className="py-2 px-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
+                                {formatUsd(row.usd_amount ?? row.amount)}
+                              </td>
+                              <td className="py-2 px-3">
+                                {row.status === 'valid' ? (
+                                  <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                                    <CheckCircle2 className="w-3.5 h-3.5" /> Valid
+                                  </span>
+                                ) : row.status === 'duplicate' ? (
+                                  <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
+                                    <AlertTriangle className="w-3.5 h-3.5" /> Duplicate
+                                  </span>
+                                ) : (
+                                  <span className="text-red-700 font-medium">{row.errors.join('; ')}</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}

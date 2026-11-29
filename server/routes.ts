@@ -336,14 +336,16 @@ function buildProjectFinancials(project: ProjectRow, dateFilter?: DateFilter) {
 
   const directProjectCosts = roundMoney(directExpenses + materialsConsumed);
   const actualProjectCosts = roundMoney(directProjectCosts + operatingExpenses);
-  const remainingBudget = roundMoney(Number(project.project_budget || 0) - actualProjectCosts);
-
+  const totalProjectCost = roundMoney(totalExpenses + totalPurchases);
   const projectBudget = roundMoney(Number(project.project_budget || 0));
-  const hasFinancialData =
-    projectBudget > 0 || recognizedRevenue > 0 || effectiveExpenseCount > 0 || purchaseRows.length > 0;
+  const contractAmount = roundMoney(Number(project.contract_amount || 0));
+  const remainingBudget = roundMoney(projectBudget - totalProjectCost);
 
-  const grossProfit = hasFinancialData ? roundMoney(projectBudget - directProjectCosts) : 0;
-  const netProfit = hasFinancialData ? roundMoney(grossProfit - operatingExpenses) : 0;
+  const hasFinancialData =
+    contractAmount > 0 || projectBudget > 0 || recognizedRevenue > 0 || effectiveExpenseCount > 0 || purchaseRows.length > 0;
+
+  const grossProfit = hasFinancialData ? roundMoney(contractAmount - directProjectCosts) : 0;
+  const netProfit = hasFinancialData ? roundMoney(contractAmount - totalProjectCost) : 0;
 
   return {
     ...project,
@@ -360,7 +362,7 @@ function buildProjectFinancials(project: ProjectRow, dateFilter?: DateFilter) {
     purchase_count: purchaseRows.length,
     direct_project_costs: directProjectCosts,
     actual_project_costs: actualProjectCosts,
-    total_project_cost: actualProjectCosts,
+    total_project_cost: totalProjectCost,
     remaining_budget: remainingBudget,
     gross_profit: grossProfit,
     net_profit: netProfit,
@@ -539,15 +541,16 @@ apiRouter.get('/dashboard', authenticate, requirePermission('dashboard'), (req: 
   const operatingExpenses = roundMoney(enriched.reduce((sum, p) => sum + p.operating_expenses, 0));
   const directProjectCosts = roundMoney(enriched.reduce((sum, p) => sum + p.direct_project_costs, 0));
   const actualProjectCosts = roundMoney(enriched.reduce((sum, p) => sum + p.actual_project_costs, 0));
+  const totalProjectCost = roundMoney(totalExpenses + totalPurchases);
   const recognizedRevenue = roundMoney(enriched.reduce((sum, p) => sum + p.recognized_revenue, 0));
   const totalBudget = roundMoney(enriched.reduce((sum, p) => sum + Number(p.project_budget || 0), 0));
-  const remainingBalance = roundMoney(totalBudget - actualProjectCosts);
+  const remainingBalance = roundMoney(totalBudget - totalProjectCost);
   const totalContractAmount = roundMoney(enriched.reduce((sum, p) => sum + Number(p.contract_amount || 0), 0));
   const totalQuotations = enriched.length;
 
-  const hasFinancialData = totalBudget > 0 || enriched.some((p) => p.has_financial_data);
-  const grossProfit = hasFinancialData ? roundMoney(totalBudget - directProjectCosts) : 0;
-  const netProfit = hasFinancialData ? roundMoney(grossProfit - operatingExpenses) : 0;
+  const hasFinancialData = totalContractAmount > 0 || totalBudget > 0 || enriched.some((p) => p.has_financial_data);
+  const grossProfit = hasFinancialData ? roundMoney(totalContractAmount - directProjectCosts) : 0;
+  const netProfit = hasFinancialData ? roundMoney(totalContractAmount - totalProjectCost) : 0;
   const deduplicatedCount = enriched.reduce((sum, p) => sum + (p.deduplicated_expense_count || 0), 0);
   const deduplicatedAmount = roundMoney(enriched.reduce((sum, p) => sum + (p.deduplicated_expense_amount || 0), 0));
   const unrecognizedContractValue = roundMoney(
@@ -816,7 +819,7 @@ apiRouter.get('/dashboard', authenticate, requirePermission('dashboard'), (req: 
       totalQuotations: canViewQuotations ? totalQuotations : null,
       totalBudget,
       actualProjectCosts,
-      totalProjectCost: actualProjectCosts,
+      totalProjectCost,
       remainingBalance,
       totalProfit: netProfit,
       hasFinancialData,
@@ -842,7 +845,7 @@ apiRouter.get('/dashboard', authenticate, requirePermission('dashboard'), (req: 
       direct_project_costs: p.direct_project_costs,
       gross_profit: p.gross_profit,
       net_profit: p.net_profit,
-      total_cost: p.actual_project_costs,
+      total_cost: p.total_project_cost,
       remaining_budget: p.remaining_budget,
       has_financial_data: p.has_financial_data,
     })),
@@ -2757,16 +2760,17 @@ apiRouter.get('/reports/all-projects', authenticate, requirePermission('reports'
 
   const projects = rows.map((p) => buildProjectFinancials(p, { from, to }));
   const totalBudget = roundMoney(projects.reduce((s, p) => s + Number(p.project_budget || 0), 0));
-  const totalCost = roundMoney(projects.reduce((s, p) => s + p.actual_project_costs, 0));
-  const hasFinancialData = totalBudget > 0 || projects.some((p) => p.has_financial_data);
+  const contractAmount = roundMoney(projects.reduce((s, p) => s + Number(p.contract_amount || 0), 0));
+  const totalCost = roundMoney(projects.reduce((s, p) => s + p.total_project_cost, 0));
+  const hasFinancialData = contractAmount > 0 || totalBudget > 0 || projects.some((p) => p.has_financial_data);
   const recognizedRevenue = roundMoney(projects.reduce((s, p) => s + p.recognized_revenue, 0));
   const directCosts = roundMoney(projects.reduce((s, p) => s + p.direct_project_costs, 0));
   const operatingExpenses = roundMoney(projects.reduce((s, p) => s + p.operating_expenses, 0));
-  const grossProfit = hasFinancialData ? roundMoney(totalBudget - directCosts) : 0;
-  const netProfit = hasFinancialData ? roundMoney(grossProfit - operatingExpenses) : 0;
+  const grossProfit = hasFinancialData ? roundMoney(contractAmount - directCosts) : 0;
+  const netProfit = hasFinancialData ? roundMoney(contractAmount - totalCost) : 0;
 
   const totals = {
-    contractAmount: roundMoney(projects.reduce((s, p) => s + Number(p.contract_amount || 0), 0)),
+    contractAmount,
     recognizedRevenue,
     projectBudget: totalBudget,
     totalExpenses: roundMoney(projects.reduce((s, p) => s + p.total_expenses, 0)),
@@ -2866,16 +2870,18 @@ apiRouter.get('/reports/profit-loss', authenticate, requirePermission('reports')
 
   const recognizedRevenue = roundMoney(projects.reduce((s, p) => s + p.recognized_revenue, 0));
   const pendingRevenue = roundMoney(projects.reduce((s, p) => s + (p.pending_revenue || 0), 0));
+  const totalExpenses = roundMoney(projects.reduce((s, p) => s + p.total_expenses, 0));
   const directExpenses = roundMoney(projects.reduce((s, p) => s + p.direct_expenses, 0));
   const directProjectCosts = roundMoney(directExpenses + materialsConsumedTotal);
   const operatingExpenses = roundMoney(projects.reduce((s, p) => s + p.operating_expenses, 0));
   const actualProjectCosts = roundMoney(directProjectCosts + operatingExpenses);
+  const totalProjectCost = roundMoney(totalExpenses + totalPurchasesTotal);
   const totalBudget = roundMoney(projects.reduce((s, p) => s + Number(p.project_budget || 0), 0));
-  const remainingBudget = roundMoney(totalBudget - actualProjectCosts);
+  const remainingBudget = roundMoney(totalBudget - totalProjectCost);
   const contractAmount = roundMoney(projects.reduce((s, p) => s + Number(p.contract_amount || 0), 0));
-  const hasFinancialData = totalBudget > 0 || projects.some((p) => p.has_financial_data);
-  const grossProfit = hasFinancialData ? roundMoney(totalBudget - directProjectCosts) : 0;
-  const netProfit = hasFinancialData ? roundMoney(grossProfit - operatingExpenses) : 0;
+  const hasFinancialData = contractAmount > 0 || totalBudget > 0 || projects.some((p) => p.has_financial_data);
+  const grossProfit = hasFinancialData ? roundMoney(contractAmount - directProjectCosts) : 0;
+  const netProfit = hasFinancialData ? roundMoney(contractAmount - totalProjectCost) : 0;
   const deduplicatedCount = projects.reduce((s, p) => s + (p.deduplicated_expense_count || 0), 0);
   const deduplicatedAmount = roundMoney(projects.reduce((s, p) => s + (p.deduplicated_expense_amount || 0), 0));
 
@@ -2897,6 +2903,7 @@ apiRouter.get('/reports/profit-loss', authenticate, requirePermission('reports')
       contractAmount,
       recognizedRevenue,
       pendingRevenue,
+      totalExpenses,
       directExpenses,
       materialsConsumed: materialsConsumedTotal,
       totalPurchases: totalPurchasesTotal,
@@ -2905,7 +2912,8 @@ apiRouter.get('/reports/profit-loss', authenticate, requirePermission('reports')
       operatingExpenses,
       netProfit,
       projectBudget: totalBudget,
-      actualProjectCosts,
+      actualProjectCosts: totalProjectCost,
+      totalProjectCost,
       remainingBudget,
       deduplicatedCount,
       deduplicatedAmount,

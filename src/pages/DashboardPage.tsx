@@ -25,8 +25,6 @@ import {
   RefreshCw,
   ArrowUpRight,
   Plus,
-  DollarSign,
-  Layers,
   Filter,
   RotateCcw,
 } from 'lucide-react';
@@ -228,11 +226,15 @@ export function DashboardPage() {
   }
 
   const { summary, monthlyTrend } = data;
+  const totalCost = summary.totalProjectCost ?? summary.actualProjectCosts ?? 0;
+  const totalPurchasesVal = summary.totalPurchases ?? 0;
   const utilizationPct =
-    summary.totalBudget > 0 ? Math.min(100, Math.round((summary.actualProjectCosts / summary.totalBudget) * 100)) : 0;
-  const directCostShare =
-    summary.actualProjectCosts > 0 ? Math.round((summary.directProjectCosts / summary.actualProjectCosts) * 100) : 0;
-  const operatingShare = summary.actualProjectCosts > 0 ? 100 - directCostShare : 0;
+    summary.totalBudget > 0 ? Math.min(100, Math.round((totalCost / summary.totalBudget) * 100)) : 0;
+  const expensesShare =
+    totalCost > 0 ? Math.round((summary.totalExpenses / totalCost) * 100) : 0;
+  const purchasesShare =
+    totalCost > 0 ? 100 - expensesShare : 0;
+  const profitLoss = summary.totalProfit ?? summary.netProfit ?? 0;
 
   return (
     <div className="space-y-6">
@@ -241,24 +243,24 @@ export function DashboardPage() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#0F2342] via-[#163461] to-[#1D4E89] text-white p-6 shadow-sm"
+        className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#0F2342] via-[#163461] to-[#1D4E89] text-white p-5 sm:p-6 shadow-sm"
       >
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               Company Financial Overview
             </h2>
-            <p className="text-sm text-slate-100 mt-1.5 leading-relaxed">
-              Verified Profit &amp; Loss from recognized contract revenue, direct project costs, operating expenses, and project budget utilization (USD).
+            <p className="text-xs sm:text-sm text-slate-100 mt-1.5 leading-relaxed">
+              Live project budgets, operating expenses, supplier procurement, and net balances in USD ($).
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => void loadDashboard(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -266,7 +268,7 @@ export function DashboardPage() {
             {hasPermission('expenses') && (
               <Link
                 to="/expenses"
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0F2342] bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0F2342] bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Record Expense</span>
@@ -275,7 +277,7 @@ export function DashboardPage() {
             {hasPermission('purchases') && (
               <Link
                 to="/purchases"
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Record Purchase</span>
@@ -284,15 +286,255 @@ export function DashboardPage() {
             {hasPermission('reports') && (
               <Link
                 to="/reports"
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
               >
-                <span>P&amp;L Reports</span>
+                <span>Reports</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             )}
           </div>
         </div>
       </motion.div>
+
+      {/* 7-Card KPI Overview Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: TOTAL PROJECTS */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.03 }}
+          whileHover={{ y: -2 }}
+          className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL PROJECTS</p>
+              <p className="mt-2 text-2xl font-bold text-[#0F2342] font-mono tabular-nums">
+                {summary.totalProjects}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-indigo-50 text-[#0F2342] shrink-0">
+              <Building2 className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+            <span className="truncate">Active &amp; planned contracts</span>
+            {hasPermission('projects') && (
+              <Link to="/projects" className="text-[#0F2342] font-semibold hover:underline shrink-0">
+                View
+              </Link>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Card 2: TOTAL EXPENSES */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.06 }}
+          whileHover={{ y: -2 }}
+          className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL EXPENSES</p>
+              <p className="mt-2 text-2xl font-bold text-rose-700 font-mono tabular-nums">
+                {formatUsd(summary.totalExpenses)}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600 shrink-0">
+              <Receipt className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+            <span className="truncate">{expensesShare}% of total project spend</span>
+            {hasPermission('expenses') && (
+              <Link to="/expenses" className="text-rose-700 font-semibold hover:underline shrink-0">
+                Ledger
+              </Link>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Card 3: TOTAL PURCHASES */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.09 }}
+          whileHover={{ y: -2 }}
+          className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL PURCHASES</p>
+              <p className="mt-2 text-2xl font-bold text-amber-700 font-mono tabular-nums">
+                {summary.totalPurchases !== null ? formatUsd(totalPurchasesVal) : 'Restricted'}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600 shrink-0">
+              <ShoppingCart className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+            <span className="truncate">{purchasesShare}% of total project spend</span>
+            {hasPermission('purchases') && (
+              <Link to="/purchases" className="text-amber-700 font-semibold hover:underline shrink-0">
+                Orders
+              </Link>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Card 4: TOTAL QUOTATIONS */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.12 }}
+          whileHover={{ y: -2 }}
+          className="bg-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL QUOTATIONS</p>
+              <p className="mt-2 text-2xl font-bold text-sky-700 font-mono tabular-nums">
+                {summary.totalQuotations !== null ? summary.totalQuotations : '—'}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-sky-50 text-sky-600 shrink-0">
+              <FileSpreadsheet className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 gap-2">
+            <span className="truncate">Live linked project summaries</span>
+            {hasPermission('quotations') && (
+              <Link to="/quotations" className="text-sky-700 font-semibold hover:underline shrink-0">
+                Open
+              </Link>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Card 5: TOTAL BUDGET */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.15 }}
+          whileHover={{ y: -2 }}
+          className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOTAL BUDGET</p>
+              <p className="mt-2 text-2xl font-bold text-blue-700 font-mono tabular-nums">
+                {formatUsd(summary.totalBudget)}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+              <Wallet className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+              <span>Utilization</span>
+              <span className="font-mono font-semibold text-slate-800">{utilizationPct}%</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  utilizationPct > 95 ? 'bg-red-500' : utilizationPct > 75 ? 'bg-amber-500' : 'bg-blue-600'
+                }`}
+                style={{ width: `${utilizationPct}%` }}
+              />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Card 6: REMAINING BALANCE */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.18 }}
+          whileHover={{ y: -2 }}
+          className={`bg-white border border-slate-200 border-t-4 ${
+            summary.remainingBalance >= 0 ? 'border-t-emerald-500' : 'border-t-red-600'
+          } rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow`}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">REMAINING BALANCE</p>
+              <p
+                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
+                  summary.remainingBalance >= 0 ? 'text-emerald-700' : 'text-red-700'
+                }`}
+              >
+                {formatUsd(summary.remainingBalance)}
+              </p>
+            </div>
+            <div
+              className={`p-2.5 rounded-lg shrink-0 ${
+                summary.remainingBalance >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+              }`}
+            >
+              {summary.remainingBalance >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+            </div>
+          </div>
+          <div className="mt-4 text-xs text-slate-500 font-mono">
+            Total Cost: {formatUsd(totalCost)}
+          </div>
+        </motion.div>
+
+        {/* Card 7: TOTAL PROFIT / LOSS (USD) */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.21 }}
+          whileHover={{ y: -2 }}
+          className={`bg-white border border-slate-200 border-t-4 ${
+            !summary.hasFinancialData
+              ? 'border-t-slate-400'
+              : profitLoss >= 0
+              ? 'border-t-emerald-600'
+              : 'border-t-red-600'
+          } rounded-xl p-5 sm:col-span-2 shadow-xs hover:shadow-md transition-shadow`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                TOTAL PROFIT / LOSS (USD)
+              </p>
+              <p
+                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
+                  !summary.hasFinancialData
+                    ? 'text-slate-700'
+                    : profitLoss >= 0
+                    ? 'text-emerald-700'
+                    : 'text-red-700'
+                }`}
+              >
+                {formatUsd(summary.hasFinancialData ? profitLoss : 0)}
+              </p>
+              <p className="mt-2 text-xs text-slate-500">
+                Calculated as Contract Amount − Total Project Cost.
+              </p>
+            </div>
+
+            <div className="shrink-0 bg-slate-50/70 border border-slate-200 rounded-lg px-4 py-3 text-xs space-y-2 w-full sm:w-auto sm:min-w-[220px]">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">Expenses Share</span>
+                <span className="font-mono font-semibold text-rose-700">{expensesShare}%</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">Purchases Share</span>
+                <span className="font-mono font-semibold text-amber-700">{purchasesShare}%</span>
+              </div>
+              <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden flex">
+                <div className="bg-rose-500 h-full" style={{ width: `${expensesShare}%` }} />
+                <div className="bg-amber-500 h-full" style={{ width: `${purchasesShare}%` }} />
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
 
       {/* Date & Project Filter Bar */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3 shadow-xs">
@@ -350,280 +592,6 @@ export function DashboardPage() {
             {summary.totalProjects} project(s)
           </span>
         </div>
-      </div>
-
-      {/* Profit & Loss Statement KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.03 }}
-          whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-emerald-600 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recognized Revenue</p>
-              <p className="mt-2 text-2xl font-bold text-emerald-700 font-mono tabular-nums">
-                {formatUsd(summary.recognizedRevenue)}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700">
-              <DollarSign className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 text-xs text-slate-500 space-y-0.5">
-            <div>
-              {summary.recognizedRevenue > 0
-                ? 'Approved contract revenue recognized'
-                : 'No recognized revenue recorded yet'}
-            </div>
-            <div className="font-mono text-[11px] text-slate-400">
-              Unrecognized Contract Value: {formatUsd(summary.unrecognizedContractValue)}
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.06 }}
-          whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Direct Project Costs</p>
-              <p className="mt-2 text-2xl font-bold text-rose-700 font-mono tabular-nums">
-                {formatUsd(summary.directProjectCosts)}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600">
-              <Layers className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 text-xs text-slate-500 space-y-0.5 font-mono">
-            <div>
-              Direct Exp: {formatUsd(summary.directExpenses)} · Consumed Mat.: {formatUsd(summary.materialsConsumed ?? 0)}
-            </div>
-            {summary.deduplicatedCount > 0 && (
-              <div className="text-[11px] text-emerald-700 font-sans">
-                {summary.deduplicatedCount} duplicate ref(s) excluded ({formatUsd(summary.deduplicatedAmount)})
-              </div>
-            )}
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.09 }}
-          whileHover={{ y: -2 }}
-          className={`bg-white border border-slate-200 border-t-4 ${
-            !summary.hasFinancialData
-              ? 'border-t-slate-400'
-              : summary.grossProfit >= 0
-              ? 'border-t-teal-600'
-              : 'border-t-red-600'
-          } rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow`}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Gross Profit</p>
-              <p
-                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
-                  !summary.hasFinancialData
-                    ? 'text-slate-700'
-                    : summary.grossProfit >= 0
-                    ? 'text-teal-700'
-                    : 'text-red-700'
-                }`}
-              >
-                {formatUsd(summary.hasFinancialData ? summary.grossProfit : 0)}
-              </p>
-            </div>
-            <div
-              className={`p-2.5 rounded-lg ${
-                !summary.hasFinancialData
-                  ? 'bg-slate-100 text-slate-500'
-                  : summary.grossProfit >= 0
-                  ? 'bg-teal-50 text-teal-700'
-                  : 'bg-red-50 text-red-600'
-              }`}
-            >
-              {summary.grossProfit >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-            <span>Budget − Direct Project Costs</span>
-            {!summary.hasFinancialData && (
-              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[11px]">
-                No financial data
-              </span>
-            )}
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.12 }}
-          whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Operating Expenses</p>
-              <p className="mt-2 text-2xl font-bold text-amber-700 font-mono tabular-nums">
-                {formatUsd(summary.operatingExpenses)}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-              <Receipt className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-            <span>Admin, salaries, legal &amp; overhead</span>
-            {hasPermission('expenses') && (
-              <Link to="/expenses" className="text-amber-700 font-semibold hover:underline">
-                Ledger
-              </Link>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Net Profit Featured Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.15 }}
-          whileHover={{ y: -2 }}
-          className={`bg-gradient-to-br ${
-            !summary.hasFinancialData
-              ? 'from-slate-50 to-white border-t-slate-500'
-              : summary.netProfit >= 0
-              ? 'from-emerald-50/70 to-white border-t-emerald-600'
-              : 'from-red-50/70 to-white border-t-red-600'
-          } border border-slate-200 border-t-4 rounded-xl p-5 sm:col-span-2 shadow-xs hover:shadow-md transition-shadow`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Net Profit / Loss (USD)</p>
-                {!summary.hasFinancialData && (
-                  <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold text-[11px]">
-                    No financial data
-                  </span>
-                )}
-              </div>
-              <p
-                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
-                  !summary.hasFinancialData
-                    ? 'text-slate-700'
-                    : summary.netProfit >= 0
-                    ? 'text-emerald-700'
-                    : 'text-red-700'
-                }`}
-              >
-                {formatUsd(summary.hasFinancialData ? summary.netProfit : 0)}
-              </p>
-              <p className="mt-1.5 text-xs text-slate-600">
-                {summary.hasFinancialData
-                  ? `Project Budget (${formatUsd(summary.totalBudget)}) − Actual Costs (${formatUsd(summary.actualProjectCosts)})`
-                  : 'No project budget or financial transactions recorded for this scope.'}
-              </p>
-            </div>
-
-            <div className="shrink-0 bg-white border border-slate-200 rounded-lg px-4 py-3 text-xs space-y-1.5 min-w-[215px]">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500">Direct Costs Share</span>
-                <span className="font-mono font-semibold text-rose-700">{directCostShare}%</span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500">Operating Exp. Share</span>
-                <span className="font-mono font-semibold text-amber-700">{operatingShare}%</span>
-              </div>
-              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex">
-                <div className="bg-rose-500 h-full" style={{ width: `${directCostShare}%` }} />
-                <div className="bg-amber-500 h-full" style={{ width: `${operatingShare}%` }} />
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Budget vs Remaining Budget (Explicitly separated from Profit) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.18 }}
-          whileHover={{ y: -2 }}
-          className={`bg-white border border-slate-200 border-t-4 ${
-            summary.remainingBalance >= 0 ? 'border-t-blue-600' : 'border-t-red-500'
-          } rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow`}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Remaining Budget
-              </p>
-              <p
-                className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
-                  summary.remainingBalance >= 0 ? 'text-blue-800' : 'text-red-700'
-                }`}
-              >
-                {formatUsd(summary.remainingBalance)}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700">
-              <Wallet className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-              <span>Budget {formatUsd(summary.totalBudget)} − Actual {formatUsd(summary.actualProjectCosts)}</span>
-              <span className="font-mono font-semibold text-slate-800">{utilizationPct}%</span>
-            </div>
-            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  utilizationPct > 95 ? 'bg-red-500' : utilizationPct > 75 ? 'bg-amber-500' : 'bg-blue-600'
-                }`}
-                style={{ width: `${utilizationPct}%` }}
-              />
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Portfolio Counts */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.21 }}
-          whileHover={{ y: -2 }}
-          className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Projects &amp; Orders</p>
-              <p className="mt-2 text-2xl font-bold text-[#0F2342] font-mono tabular-nums">
-                {summary.totalProjects} <span className="text-sm font-normal text-slate-500">Projects</span>
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-indigo-50 text-[#0F2342]">
-              <Building2 className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <ShoppingCart className="w-3.5 h-3.5 text-amber-600" />
-              {summary.totalPurchases !== null ? formatUsd(summary.totalPurchases) : 'Restricted'}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <FileSpreadsheet className="w-3.5 h-3.5 text-sky-600" />
-              {summary.totalQuotations !== null ? `${summary.totalQuotations} Quotes` : 'Restricted'}
-            </span>
-          </div>
-        </motion.div>
       </div>
 
       {/* Charts Section */}
@@ -793,14 +761,14 @@ export function DashboardPage() {
       {filteredProjects.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <div className="xl:col-span-2 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">Project-Level Profit &amp; Loss</h3>
                 <p className="text-xs text-slate-500">
-                  Project budget, direct costs, gross profit, operating expenses &amp; net profit (Budget − Cost)
+                  Contract amount, expenses, purchases, total cost &amp; profit / loss (Contract Amount − Total Cost)
                 </p>
               </div>
-              <span className="text-xs font-mono text-slate-500">{filteredProjects.length} project(s)</span>
+              <span className="text-xs font-mono text-slate-500 shrink-0">{filteredProjects.length} project(s)</span>
             </div>
 
             <div className="overflow-x-auto">
@@ -808,11 +776,11 @@ export function DashboardPage() {
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-600">
                     <th className="py-3 px-4">Project</th>
-                    <th className="py-3 px-3 text-right">Budget</th>
-                    <th className="py-3 px-3 text-right">Direct Costs</th>
-                    <th className="py-3 px-3 text-right">Gross Profit</th>
-                    <th className="py-3 px-3 text-right">Op. Exp.</th>
-                    <th className="py-3 px-3 text-right">Net Profit</th>
+                    <th className="py-3 px-3 text-right">Contract</th>
+                    <th className="py-3 px-3 text-right">Expenses</th>
+                    <th className="py-3 px-3 text-right">Purchases</th>
+                    <th className="py-3 px-3 text-right">Total Cost</th>
+                    <th className="py-3 px-3 text-right">Profit / Loss</th>
                     <th className="py-3 px-4 text-right">Rem. Budget</th>
                   </tr>
                 </thead>
@@ -824,33 +792,25 @@ export function DashboardPage() {
                           <span className="font-mono">{p.project_code}</span> · {p.project_name}
                         </Link>
                         <div className="text-[11px] text-slate-500 mt-0.5">
-                          {p.status}
+                          {p.status} · Budget: {formatUsd(p.budget)}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-emerald-700 whitespace-nowrap">
-                        {formatUsd(p.budget)}
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-800 whitespace-nowrap">
+                        {formatUsd(p.contract_amount)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono tabular-nums text-rose-700 whitespace-nowrap">
-                        {formatUsd(p.direct_project_costs)}
-                      </td>
-                      <td
-                        className={`py-3 px-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
-                          !p.has_financial_data
-                            ? 'text-slate-400'
-                            : p.gross_profit >= 0
-                            ? 'text-teal-700'
-                            : 'text-red-700'
-                        }`}
-                      >
-                        {formatUsd(p.has_financial_data ? p.gross_profit : 0)}
+                        {formatUsd(p.expenses)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono tabular-nums text-amber-700 whitespace-nowrap">
-                        {formatUsd(p.operating_expenses)}
+                        {formatUsd(p.purchases)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono font-semibold tabular-nums text-slate-900 whitespace-nowrap">
+                        {formatUsd(p.total_cost)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono font-bold tabular-nums whitespace-nowrap">
                         {!p.has_financial_data ? (
                           <span className="text-slate-500 font-normal" title="No financial transactions recorded">
-                            $0.00 <span className="text-[10px] block font-sans">No financial data</span>
+                            $0.00
                           </span>
                         ) : (
                           <span className={p.net_profit >= 0 ? 'text-emerald-700' : 'text-red-700'}>

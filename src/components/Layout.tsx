@@ -64,7 +64,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex bg-slate-50 text-slate-900 overflow-x-hidden">
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
