@@ -4,6 +4,12 @@ import { ArrowLeft, Download, Printer } from 'lucide-react';
 import { api, extractApiError } from '../services/api.ts';
 import { useToast } from '../context/ToastContext.tsx';
 import { CompanyLogo } from '../components/CompanyLogo.tsx';
+import {
+  MobileReportView,
+  type MobileReportMetaItem,
+  type MobileReportSummaryItem,
+  type MobileReportTransactionRow,
+} from '../components/MobileReportView.tsx';
 import { formatDisplayDate, formatShilling, formatUsd } from '../utils/format.ts';
 import { exportA4Pdf } from '../utils/pdfExport.ts';
 import type { QuotationDocument } from '../types/index.ts';
@@ -102,19 +108,66 @@ export function QuotationDocumentPage() {
     }
   };
 
+  const mobileMetadata: MobileReportMetaItem[] = [
+    { label: 'Location:', value: project.location || '—', icon: 'location' },
+    {
+      label: 'Status:',
+      value: project.status,
+      icon: 'status',
+      tone: project.status === 'Cancelled' ? 'negative' : 'positive',
+    },
+    { label: 'Transactions:', value: String(items.length), icon: 'count' },
+  ];
+
+  const mobileTransactions: MobileReportTransactionRow[] = items.map((item) => ({
+    key: `${item.source_type}-${item.id}`,
+    date: formatDisplayDate(item.date),
+    badge: item.source_type,
+    badgeTone: item.source_type === 'Purchase' ? 'amber' : 'blue',
+    description: item.description,
+    subline:
+      item.sh_amount !== null && item.sh_amount !== undefined
+        ? `${item.reference_number ? `${item.reference_number} · ` : ''}${formatShilling(item.sh_amount)} SH.`
+        : item.reference_number || undefined,
+    amount: formatUsd(item.usd_amount ?? item.amount),
+  }));
+
+  const mobileSummaryLeft: MobileReportSummaryItem[] = [
+    { label: 'Total Expenses (USD)', value: formatUsd(project.total_expenses) },
+    { label: 'Total Purchases (USD)', value: formatUsd(project.total_purchases) },
+    { label: 'Total Project Cost (USD)', value: formatUsd(project.total_project_cost), tone: 'navy' },
+  ];
+
+  const mobileSummaryRight: MobileReportSummaryItem[] = [
+    { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
+    {
+      label: 'Remaining Budget (USD)',
+      value: formatUsd(project.remaining_budget),
+      tone: project.remaining_budget >= 0 ? 'positive' : 'negative',
+    },
+    {
+      label: 'Profit / Loss (USD)',
+      value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
+      tone: !project.has_financial_data ? 'default' : project.profit_loss >= 0 ? 'positive' : 'negative',
+    },
+  ];
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Toolbar (hidden in print) */}
-      <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <Link to="/quotations" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0F2342]">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        <Link
+          to="/quotations"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0F2342] hover:underline w-fit py-1"
+        >
           <ArrowLeft className="w-4 h-4" /> All Project Quotations
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-[#334155] bg-white border border-[#CBD5E1] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
           >
             <Printer className="w-4 h-4" />
             <span>Print A4</span>
@@ -123,16 +176,35 @@ export function QuotationDocumentPage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={exporting}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            <span>{exporting ? 'Generating PDF...' : 'Download PDF'}</span>
+            <span>{exporting ? 'Generating...' : 'Download PDF'}</span>
           </button>
         </div>
       </div>
 
-      {/* A4 Document Sheet */}
-      <div className="print-container bg-white border border-slate-200 rounded-lg p-6 sm:p-10 max-w-[210mm] mx-auto shadow-sm">
+      {/* Mobile Document View (App / PWA) */}
+      <div className="md:hidden print:hidden">
+        <MobileReportView
+          company={company}
+          documentDate={documentDate}
+          preparedBy={preparedBy}
+          bannerTitle={`${project.project_code} — ${project.project_name}`}
+          bannerSubtitle={company.quotation_header || 'Project Quotation / Financial Report'}
+          project={project}
+          metadataItems={mobileMetadata}
+          sectionTitle="Project Transactions"
+          transactionRows={mobileTransactions}
+          emptyMessage="No expenses or purchases recorded for this project yet."
+          summaryLeft={mobileSummaryLeft}
+          summaryRight={mobileSummaryRight}
+          formatUsd={formatUsd}
+        />
+      </div>
+
+      {/* Desktop & A4 Printable Document Sheet */}
+      <div className="hidden md:block print:block print-container bg-white border border-slate-200 rounded-lg p-6 sm:p-10 max-w-[210mm] mx-auto shadow-sm">
         {/* Document Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-6 border-b-2 border-[#0F2342]">
           <div className="flex items-center gap-4 min-w-0 flex-1">

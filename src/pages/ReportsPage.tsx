@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Printer, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronUp, Download, Printer, SlidersHorizontal } from 'lucide-react';
 import { api, extractApiError } from '../services/api.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { CompanyLogo } from '../components/CompanyLogo.tsx';
+import {
+  MobileReportView,
+  type MobileReportMetaItem,
+  type MobileReportProjectRow,
+  type MobileReportSummaryItem,
+  type MobileReportTransactionRow,
+} from '../components/MobileReportView.tsx';
 import { formatDisplayDate, formatShilling, formatUsd, todayIsoDate } from '../utils/format.ts';
 import { exportA4Pdf, type PaperOrientation, type PdfProjectInfoRow } from '../utils/pdfExport.ts';
-import type { Expense, Project, Purchase, Supplier, TransactionCurrency } from '../types/index.ts';
+import type { CompanySettings, Expense, Project, Purchase, Supplier, TransactionCurrency } from '../types/index.ts';
 
 type ReportType = 'project-financial' | 'daily-expenses' | 'supplier-purchases' | 'all-projects' | 'profit-loss';
 type CurrencyDisplayMode = 'both' | 'usd' | 'sh';
@@ -188,6 +195,7 @@ export function ReportsPage() {
   const [selectedColumnsByReport, setSelectedColumnsByReport] = useState<Record<ReportType, string[]>>(
     buildDefaultColumnSelection
   );
+  const [mobileOptionsOpen, setMobileOptionsOpen] = useState(false);
 
   // Filters
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -399,6 +407,23 @@ export function ReportsPage() {
   }, [reportType, projReport, dailyProjectId, purchaseProjectId, pnlProjectId, pnlReport, projects]);
 
   const activeCompany = company!;
+  const effectiveCompany: CompanySettings = activeCompany ?? {
+    id: 1,
+    company_name: 'A-MIISAAN CONSTRUCTION CO.',
+    logo_url: '',
+    address: '',
+    phone: '',
+    email: '',
+    currency: 'USD',
+    currency_symbol: '$',
+    exchange_rate: 10000,
+    description: '',
+    report_header: 'FINANCIAL REPORT',
+    quotation_header: 'PROJECT QUOTATION / FINANCIAL SUMMARY',
+    footer_text: '',
+    signature_name: 'Managing Director',
+    signature_title: 'Approved By',
+  };
   const preparedBy = user?.full_name || 'Finance Department';
   const today = todayIsoDate();
 
@@ -761,45 +786,349 @@ export function ReportsPage() {
     );
   };
 
+  const renderMobileReportContent = () => {
+    if (loading) {
+      return (
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center text-sm text-[#64748B] shadow-xs">
+          Generating report...
+        </div>
+      );
+    }
+
+    if (reportType === 'project-financial' && projReport) {
+      const p = projReport.project;
+      const meta: MobileReportMetaItem[] = [
+        { label: 'Location:', value: p.location || '—', icon: 'location' },
+        {
+          label: 'Status:',
+          value: p.status,
+          icon: 'status',
+          tone: p.status === 'Cancelled' ? 'negative' : 'positive',
+        },
+        { label: 'Transactions:', value: String(projReport.transactions.length), icon: 'count' },
+      ];
+      const rows: MobileReportTransactionRow[] = projReport.transactions.map((t, idx) => ({
+        key: `${t.category}-${t.id}-${idx}`,
+        date: formatDisplayDate(t.date),
+        badge: t.category,
+        badgeTone: t.category.toLowerCase().includes('purchase') ? 'amber' : 'blue',
+        description: t.description,
+        subline:
+          [t.payment_method, t.reference, t.sh_amount !== null && t.sh_amount !== undefined ? `${formatShilling(t.sh_amount)} SH.` : null]
+            .filter(Boolean)
+            .join(' · ') || undefined,
+        amount: formatUsd(t.usd_amount ?? t.amount),
+      }));
+      const summaryLeft: MobileReportSummaryItem[] = [
+        { label: 'Total Expenses (USD)', value: formatUsd(p.total_expenses) },
+        { label: 'Total Purchases (USD)', value: formatUsd(p.total_purchases) },
+        { label: 'Total Project Cost (USD)', value: formatUsd(p.total_project_cost), tone: 'navy' },
+      ];
+      const summaryRight: MobileReportSummaryItem[] = [
+        { label: 'Contract Amount (USD)', value: formatUsd(p.contract_amount) },
+        {
+          label: 'Remaining Budget (USD)',
+          value: formatUsd(p.remaining_budget),
+          tone: p.remaining_budget >= 0 ? 'positive' : 'negative',
+        },
+        {
+          label: 'Profit / Loss (USD)',
+          value: p.has_financial_data ? formatUsd(p.net_profit) : '$0.00',
+          tone: !p.has_financial_data ? 'default' : p.net_profit >= 0 ? 'positive' : 'negative',
+        },
+      ];
+      return (
+        <MobileReportView
+          company={effectiveCompany}
+          documentDate={today}
+          preparedBy={preparedBy}
+          bannerTitle={`${p.project_code} — ${p.project_name}`}
+          bannerSubtitle="Project Financial Report"
+          project={p}
+          metadataItems={meta}
+          sectionTitle="Project Transactions"
+          transactionRows={rows}
+          emptyMessage="No transactions recorded for this project."
+          summaryLeft={summaryLeft}
+          summaryRight={summaryRight}
+          formatUsd={formatUsd}
+        />
+      );
+    }
+
+    if (reportType === 'daily-expenses' && dailyReport) {
+      const scopeLabel = singleProjectInfo
+        ? `${singleProjectInfo.project_code} — ${singleProjectInfo.project_name}`
+        : 'All Projects';
+      const meta: MobileReportMetaItem[] = [
+        { label: 'From:', value: dailyFrom ? formatDisplayDate(dailyFrom) : 'All Dates', icon: 'date' },
+        { label: 'To:', value: dailyTo ? formatDisplayDate(dailyTo) : 'All Dates', icon: 'date' },
+        { label: 'Expense Count:', value: String(dailyReport.count), icon: 'count' },
+      ];
+      const rows: MobileReportTransactionRow[] = dailyReport.rows.map((r) => ({
+        key: `exp-${r.id}`,
+        date: formatDisplayDate(r.expense_date),
+        badge: r.expense_type || 'Expense',
+        badgeTone: 'blue',
+        description: r.description,
+        subline:
+          [
+            r.project_code,
+            r.payment_method,
+            r.sh_amount !== null && r.sh_amount !== undefined ? `${formatShilling(r.sh_amount)} SH.` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ') || undefined,
+        amount: formatUsd(r.usd_amount ?? r.amount),
+      }));
+      return (
+        <MobileReportView
+          company={effectiveCompany}
+          documentDate={today}
+          preparedBy={preparedBy}
+          bannerTitle={scopeLabel}
+          bannerSubtitle="Daily Expenses Report"
+          project={singleProjectInfo}
+          metadataItems={meta}
+          sectionTitle="Daily Expense Entries"
+          transactionRows={rows}
+          emptyMessage="No expenses found for the selected date range."
+          summaryLeft={[{ label: 'Expense Count', value: String(dailyReport.count), tone: 'navy' }]}
+          summaryRight={[{ label: 'Total Expenses (USD)', value: formatUsd(dailyReport.totalAmount), tone: 'navy' }]}
+          formatUsd={formatUsd}
+        />
+      );
+    }
+
+    if (reportType === 'supplier-purchases' && supReport) {
+      const supLabel =
+        purchaseSupplierId === 'all'
+          ? 'All Suppliers'
+          : suppliers.find((s) => String(s.id) === purchaseSupplierId)?.name || 'Selected Supplier';
+      const bannerTitle = singleProjectInfo
+        ? `${singleProjectInfo.project_code} — ${singleProjectInfo.project_name}`
+        : supLabel;
+      const bannerSubtitle = singleProjectInfo ? `Supplier Purchases · ${supLabel}` : 'Supplier Purchase Report';
+      const meta: MobileReportMetaItem[] = [
+        { label: 'From:', value: purchaseFrom ? formatDisplayDate(purchaseFrom) : 'All Dates', icon: 'date' },
+        { label: 'To:', value: purchaseTo ? formatDisplayDate(purchaseTo) : 'All Dates', icon: 'date' },
+        { label: 'Orders:', value: String(supReport.count), icon: 'count' },
+      ];
+      const rows: MobileReportTransactionRow[] = supReport.rows.map((r) => ({
+        key: `pur-${r.id}`,
+        date: formatDisplayDate(r.purchase_date),
+        badge: r.payment_status,
+        badgeTone: r.payment_status === 'Paid' ? 'emerald' : 'amber',
+        description: r.item_description,
+        subline:
+          [
+            r.supplier_name,
+            r.project_code,
+            `${r.quantity} ${r.unit_label}`,
+            r.sh_amount !== null && r.sh_amount !== undefined ? `${formatShilling(r.sh_amount)} SH.` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ') || undefined,
+        amount: formatUsd(r.usd_amount ?? r.total_amount),
+      }));
+      return (
+        <MobileReportView
+          company={effectiveCompany}
+          documentDate={today}
+          preparedBy={preparedBy}
+          bannerTitle={bannerTitle}
+          bannerSubtitle={bannerSubtitle}
+          project={singleProjectInfo}
+          metadataItems={meta}
+          sectionTitle="Purchase Orders"
+          transactionRows={rows}
+          emptyMessage="No supplier purchases found for the selected filters."
+          summaryLeft={[{ label: 'Purchase Orders', value: String(supReport.count), tone: 'navy' }]}
+          summaryRight={[{ label: 'Total Purchased (USD)', value: formatUsd(supReport.totalAmount), tone: 'navy' }]}
+          formatUsd={formatUsd}
+        />
+      );
+    }
+
+    if (reportType === 'all-projects' && allReport) {
+      const meta: MobileReportMetaItem[] = [
+        { label: 'Status Filter:', value: allProjectsStatus, icon: 'status', tone: 'navy' },
+        {
+          label: 'From:',
+          value: allFrom ? formatDisplayDate(allFrom) : 'All Dates',
+          icon: 'date',
+        },
+        { label: 'Projects:', value: String(allReport.projects.length), icon: 'count' },
+      ];
+      const projectRows: MobileReportProjectRow[] = allReport.projects.map((p) => ({
+        key: `all-${p.id}`,
+        code: p.project_code,
+        name: p.project_name,
+        status: p.status,
+        contract: formatUsd(p.contract_amount),
+        expenses: formatUsd(p.total_expenses),
+        purchases: formatUsd(p.total_purchases),
+        totalCost: formatUsd(p.total_project_cost),
+        remaining: formatUsd(p.remaining_budget),
+        profitLoss: p.has_financial_data ? formatUsd(p.net_profit) : '$0.00',
+        profitPositive: p.net_profit >= 0,
+        hasFinancialData: p.has_financial_data,
+      }));
+      const summaryLeft: MobileReportSummaryItem[] = [
+        { label: 'Total Expenses (USD)', value: formatUsd(allReport.totals.totalExpenses) },
+        { label: 'Total Purchases (USD)', value: formatUsd(allReport.totals.totalPurchases) },
+        { label: 'Total Project Cost (USD)', value: formatUsd(allReport.totals.totalCost), tone: 'navy' },
+      ];
+      const summaryRight: MobileReportSummaryItem[] = [
+        { label: 'Contract Amount (USD)', value: formatUsd(allReport.totals.contractAmount) },
+        {
+          label: 'Remaining Budget (USD)',
+          value: formatUsd(allReport.totals.remainingBudget),
+          tone: allReport.totals.remainingBudget >= 0 ? 'positive' : 'negative',
+        },
+        {
+          label: 'Profit / Loss (USD)',
+          value: allReport.totals.hasFinancialData ? formatUsd(allReport.totals.netProfit) : '$0.00',
+          tone: !allReport.totals.hasFinancialData
+            ? 'default'
+            : allReport.totals.netProfit >= 0
+            ? 'positive'
+            : 'negative',
+        },
+      ];
+      return (
+        <MobileReportView
+          company={effectiveCompany}
+          documentDate={today}
+          preparedBy={preparedBy}
+          bannerTitle="All Projects Portfolio"
+          bannerSubtitle={`Portfolio Status: ${allProjectsStatus}`}
+          project={null}
+          metadataItems={meta}
+          sectionTitle="Projects Financial Summary"
+          projectRows={projectRows}
+          emptyMessage="No projects match the selected status filter."
+          summaryLeft={summaryLeft}
+          summaryRight={summaryRight}
+          formatUsd={formatUsd}
+        />
+      );
+    }
+
+    if (reportType === 'profit-loss' && pnlReport) {
+      const s = pnlReport.summary;
+      const scopeLabel = singleProjectInfo
+        ? `${singleProjectInfo.project_code} — ${singleProjectInfo.project_name}`
+        : 'All Projects (Consolidated)';
+      const meta: MobileReportMetaItem[] = [
+        { label: 'From:', value: pnlFrom ? formatDisplayDate(pnlFrom) : 'All Dates', icon: 'date' },
+        { label: 'To:', value: pnlTo ? formatDisplayDate(pnlTo) : 'All Dates', icon: 'date' },
+        { label: 'Projects:', value: String(pnlReport.projects.length), icon: 'count' },
+      ];
+      const projectRows: MobileReportProjectRow[] = pnlReport.projects.map((p) => ({
+        key: `pnl-${p.id}`,
+        code: p.project_code,
+        name: p.project_name,
+        status: p.status,
+        contract: formatUsd(p.contract_amount),
+        expenses: formatUsd(p.total_expenses),
+        purchases: formatUsd(p.total_purchases),
+        totalCost: formatUsd(p.total_project_cost),
+        remaining: formatUsd(p.remaining_budget),
+        profitLoss: p.has_financial_data ? formatUsd(p.net_profit) : '$0.00',
+        profitPositive: p.net_profit >= 0,
+        hasFinancialData: p.has_financial_data,
+      }));
+      const summaryLeft: MobileReportSummaryItem[] = [
+        { label: 'Total Expenses (USD)', value: formatUsd(s.totalExpenses) },
+        { label: 'Total Purchases (USD)', value: formatUsd(s.totalPurchases) },
+        {
+          label: 'Total Project Cost (USD)',
+          value: formatUsd(s.totalProjectCost ?? s.actualProjectCosts),
+          tone: 'navy',
+        },
+      ];
+      const summaryRight: MobileReportSummaryItem[] = [
+        { label: 'Contract Amount (USD)', value: formatUsd(s.contractAmount) },
+        {
+          label: 'Remaining Budget (USD)',
+          value: formatUsd(s.remainingBudget),
+          tone: s.remainingBudget >= 0 ? 'positive' : 'negative',
+        },
+        {
+          label: 'Profit / Loss (USD)',
+          value: pnlReport.hasFinancialData ? formatUsd(s.netProfit) : '$0.00',
+          tone: !pnlReport.hasFinancialData ? 'default' : s.netProfit >= 0 ? 'positive' : 'negative',
+        },
+      ];
+      return (
+        <MobileReportView
+          company={effectiveCompany}
+          documentDate={today}
+          preparedBy={preparedBy}
+          bannerTitle={scopeLabel}
+          bannerSubtitle="Profit & Loss Statement"
+          project={singleProjectInfo}
+          metadataItems={meta}
+          sectionTitle="Project Profit & Loss"
+          projectRows={projectRows}
+          emptyMessage="No projects available for the selected filter."
+          summaryLeft={summaryLeft}
+          summaryRight={summaryRight}
+          formatUsd={formatUsd}
+        />
+      );
+    }
+
+    return (
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 text-center text-xs text-[#64748B] shadow-xs">
+        Select a project or filter above to view the report.
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 lg:space-y-6">
       {/* Dynamic @page print orientation */}
       <style>{`@media print { @page { size: A4 ${orientation}; margin: 11mm 12mm; } }`}</style>
 
       {/* Controls Header */}
-      <div className="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+      <div className="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-4">
+        <div className="hidden lg:block">
           <h2 className="text-xl font-bold text-slate-900">Financial Reports</h2>
           <p className="text-sm text-slate-600">
             Customize columns, choose currency display and A4 paper layout, then print or download as PDF.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-10 text-xs sm:text-sm font-medium text-[#334155] bg-white border border-[#CBD5E1] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
           >
-            <Printer className="w-4 h-4" />
-            <span>Print A4 ({orientation === 'portrait' ? 'Vertical' : 'Horizontal'})</span>
+            <Printer className="w-4 h-4 shrink-0" />
+            <span className="truncate">
+              <span className="sm:hidden">Print A4</span>
+              <span className="hidden sm:inline">Print A4 ({orientation === 'portrait' ? 'Vertical' : 'Horizontal'})</span>
+            </span>
           </button>
           <button
             type="button"
             onClick={handleDownloadPdf}
             disabled={exporting || loading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
           >
-            <Download className="w-4 h-4" />
-            <span>{exporting ? 'Generating PDF...' : 'Download PDF'}</span>
+            <Download className="w-4 h-4 shrink-0" />
+            <span>{exporting ? 'Generating...' : 'Download PDF'}</span>
           </button>
         </div>
       </div>
 
       {/* Report Type Selector, Filters, Paper Layout & Customize Report Columns */}
-      <div className="no-print bg-white border border-slate-200 rounded-lg p-4 space-y-4">
+      <div className="no-print bg-white border border-[#E2E8F0] rounded-xl lg:rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 shadow-xs">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md w-fit">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-full xl:w-fit overflow-x-auto">
             {[
               { id: 'project-financial', label: 'A. Project Financial' },
               { id: 'daily-expenses', label: 'B. Daily Expenses' },
@@ -811,8 +1140,8 @@ export function ReportsPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setReportType(item.id as ReportType)}
-                className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                  reportType === item.id ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  reportType === item.id ? 'bg-white text-[#0F2342] shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {item.label}
@@ -820,7 +1149,7 @@ export function ReportsPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden md:flex flex-wrap items-center gap-3">
             {/* Paper Orientation Selector */}
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-slate-600">Paper Layout:</span>
@@ -1069,13 +1398,63 @@ export function ReportsPage() {
           </div>
         )}
 
-        {/* Customize Report Columns */}
-        <div className="pt-3 border-t border-slate-200">
+        {/* Mobile Collapsible PDF/Print Options Toggle */}
+        <div className="md:hidden pt-2 border-t border-slate-200">
+          <button
+            type="button"
+            onClick={() => setMobileOptionsOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between text-xs font-semibold text-[#0F2342] py-1"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>PDF Columns &amp; Paper Options</span>
+            </span>
+            {mobileOptionsOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Customize Report Columns & Paper Options */}
+        <div className={`${mobileOptionsOpen ? 'block space-y-3' : 'hidden'} md:block pt-3 border-t border-slate-200`}>
+          <div className="md:hidden flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
+              <button
+                type="button"
+                onClick={() => setOrientation('portrait')}
+                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                  orientation === 'portrait' ? 'bg-[#0F2342] text-white' : 'text-slate-600'
+                }`}
+              >
+                Portrait
+              </button>
+              <button
+                type="button"
+                onClick={() => setOrientation('landscape')}
+                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                  orientation === 'landscape' ? 'bg-[#0F2342] text-white' : 'text-slate-600'
+                }`}
+              >
+                Landscape
+              </button>
+            </div>
+
+            {reportType !== 'all-projects' && reportType !== 'profit-loss' && (
+              <select
+                value={currencyMode}
+                onChange={(e) => handleCurrencyModeChange(e.target.value as CurrencyDisplayMode)}
+                className="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-md bg-white text-slate-800"
+              >
+                <option value="both">Both (SH. &amp; USD)</option>
+                <option value="usd">US Dollar (USD)</option>
+                <option value="sh">Somaliland Shilling (SH.)</option>
+              </select>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F2342]" />
               <span className="text-xs font-bold text-slate-800">Customize Report Columns</span>
-              <span className="text-[11px] text-slate-500">
+              <span className="hidden sm:inline text-[11px] text-slate-500">
                 (Unchecked columns are excluded from Print Preview and PDF download)
               </span>
             </div>
@@ -1088,16 +1467,16 @@ export function ReportsPage() {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {REPORT_COLUMNS[reportType].map((col) => {
               const checked = selectedColumnsByReport[reportType].includes(col.key);
               const isOnlyLeft = checked && selectedColumnsByReport[reportType].length <= 1;
               return (
                 <label
                   key={col.key}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs font-medium cursor-pointer select-none transition-colors ${
+                  className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer select-none transition-colors ${
                     checked
-                      ? 'bg-[#0F2342]/5 border-[#0F2342]/40 text-[#0F2342]'
+                      ? 'bg-[#EBF3FB] border-[#0F2342] text-[#0F2342]'
                       : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
                   } ${isOnlyLeft ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
@@ -1116,9 +1495,12 @@ export function ReportsPage() {
         </div>
       </div>
 
-      {/* A4 Printable Preview Frame */}
+      {/* Mobile Report View (App / PWA) */}
+      <div className="md:hidden print:hidden">{renderMobileReportContent()}</div>
+
+      {/* Desktop & A4 Printable Preview Frame */}
       <div
-        className={`print-container bg-white border border-slate-200 rounded-lg p-4 sm:p-8 mx-auto shadow-sm transition-all ${
+        className={`hidden md:block print:block print-container bg-white border border-slate-200 rounded-lg p-4 sm:p-8 mx-auto shadow-sm transition-all ${
           orientation === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
         }`}
       >

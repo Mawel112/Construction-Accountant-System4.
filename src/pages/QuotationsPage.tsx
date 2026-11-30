@@ -41,8 +41,8 @@ export function QuotationsPage() {
   }, [loadProjects]);
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-4 lg:space-y-6">
+      <div className="hidden lg:block">
         <h2 className="text-xl font-bold text-slate-900">Quotations Management</h2>
         <p className="text-sm text-slate-600">
           Select any project below to open its live Quotation &amp; Project Financial Summary document.
@@ -50,7 +50,7 @@ export function QuotationsPage() {
       </div>
 
       {/* Search & Filter */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200 rounded-xl lg:rounded-lg p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -79,7 +79,7 @@ export function QuotationsPage() {
       </div>
 
       {/* Project List */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl lg:rounded-lg overflow-hidden shadow-xs">
         {/* Mobile Card View */}
         <div className="md:hidden divide-y divide-slate-200">
           {loading ? (
@@ -88,28 +88,34 @@ export function QuotationsPage() {
             <div className="py-10 px-4 text-center text-sm text-slate-500">No matching projects found.</div>
           ) : (
             projects.map((p) => (
-              <div key={p.id} className="p-4 space-y-3">
+              <div key={p.id} className="p-3.5 space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono font-bold text-[#0F2342] bg-slate-100 px-1.5 py-0.5 rounded">
+                      <span className="font-mono font-bold text-[#0F2342] bg-[#EBF3FB] px-2 py-0.5 rounded">
                         {p.project_code}
                       </span>
-                      <span className="text-slate-500">{p.status}</span>
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          p.status === 'Active' ? 'text-[#059669]' : 'text-slate-500'
+                        }`}
+                      >
+                        {p.status}
+                      </span>
                     </div>
-                    <p className="mt-1 font-semibold text-slate-900">{p.project_name}</p>
-                    <p className="text-xs text-slate-500">{p.client_name}</p>
+                    <p className="mt-1 font-bold text-[#0F2342] truncate">{p.project_name}</p>
+                    <p className="text-xs text-slate-500 truncate">{p.client_name}</p>
                   </div>
                   <Link
                     to={`/quotations/${p.id}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#0F2342] hover:bg-[#17335e] rounded-lg transition-colors shrink-0 shadow-xs"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
-                    <span>Open</span>
+                    <span>Open Report</span>
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md p-3">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg p-2.5">
                   <div className="flex justify-between gap-2">
                     <span className="text-slate-500">Expenses</span>
                     <span className="font-mono text-slate-800 tabular-nums">{formatCurrency(p.total_expenses, symbol)}</span>
@@ -129,10 +135,10 @@ export function QuotationsPage() {
                     <span className="font-mono text-slate-900 tabular-nums">{formatCurrency(p.contract_amount, symbol)}</span>
                   </div>
                   <div className="col-span-2 flex justify-between gap-2 pt-1.5 border-t border-slate-200">
-                    <span className="font-semibold text-slate-800">Profit / Loss</span>
+                    <span className="font-bold text-[#0F2342]">Profit / Loss</span>
                     <span
                       className={`font-mono font-bold tabular-nums ${
-                        p.profit_loss >= 0 ? 'text-emerald-700' : 'text-red-700'
+                        p.profit_loss >= 0 ? 'text-[#059669]' : 'text-[#DC2626]'
                       }`}
                     >
                       {formatCurrency(p.profit_loss, symbol)}
