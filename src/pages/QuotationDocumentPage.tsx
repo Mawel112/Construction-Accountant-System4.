@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, Printer } from 'lucide-react';
+import { ArrowLeft, Download, Filter, Printer, Search, X } from 'lucide-react';
 import { api, extractApiError } from '../services/api.ts';
 import { useToast } from '../context/ToastContext.tsx';
 import { CompanyLogo } from '../components/CompanyLogo.tsx';
@@ -20,6 +20,64 @@ export function QuotationDocumentPage() {
   const [doc, setDoc] = useState<QuotationDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+
+  // In-project filter state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'All' | 'Expense' | 'Purchase'>('All');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const allItems = doc?.items ?? [];
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const isFiltered =
+    normalizedQuery.length > 0 || typeFilter !== 'All' || dateFrom.length > 0 || dateTo.length > 0;
+
+  const filteredItems = useMemo(() => {
+    if (!isFiltered) return allItems;
+    return allItems.filter((item) => {
+      if (typeFilter !== 'All' && item.source_type !== typeFilter) return false;
+      if (dateFrom && item.date < dateFrom) return false;
+      if (dateTo && item.date > dateTo) return false;
+      if (normalizedQuery) {
+        const haystack = [
+          item.description,
+          item.reference_number,
+          item.payment_method,
+          item.source_type,
+          item.currency,
+          item.date,
+          formatDisplayDate(item.date),
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(normalizedQuery)) return false;
+      }
+      return true;
+    });
+  }, [allItems, isFiltered, typeFilter, dateFrom, dateTo, normalizedQuery]);
+
+  const { filteredExpenses, filteredPurchases, filteredTotal } = useMemo(() => {
+    let expenses = 0;
+    let purchases = 0;
+    for (const item of filteredItems) {
+      const val = Number(item.usd_amount ?? item.amount ?? 0);
+      if (item.source_type === 'Purchase') purchases += val;
+      else expenses += val;
+    }
+    return {
+      filteredExpenses: expenses,
+      filteredPurchases: purchases,
+      filteredTotal: expenses + purchases,
+    };
+  }, [filteredItems]);
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setTypeFilter('All');
+    setDateFrom('');
+    setDateTo('');
+  };
 
   useEffect(() => {
     let active = true;
@@ -56,14 +114,23 @@ export function QuotationDocumentPage() {
 
   const { company, project, documentDate, preparedBy, items } = doc;
 
+  const activeFilterSummaryParts = [
+    normalizedQuery ? `"${searchQuery.trim()}"` : null,
+    typeFilter !== 'All' ? typeFilter : null,
+    dateFrom || dateTo ? `${dateFrom ? formatDisplayDate(dateFrom) : 'Start'} – ${dateTo ? formatDisplayDate(dateTo) : 'Now'}` : null,
+  ].filter(Boolean);
+  const activeFilterLabel = activeFilterSummaryParts.join(' · ');
+
   const handleDownloadPdf = async () => {
     setExporting(true);
     try {
       await exportA4Pdf({
-        filename: `${project.project_code}_Quotation_Summary.pdf`,
+        filename: `${project.project_code}_Quotation_Summary${normalizedQuery ? `_${searchQuery.trim().replace(/[^a-zA-Z0-9_-]+/g, '_')}` : ''}.pdf`,
         company,
         documentTitle: company.quotation_header || 'PROJECT QUOTATION / FINANCIAL SUMMARY',
-        subtitle: `${project.project_code} — ${project.project_name}`,
+        subtitle: isFiltered
+          ? `${project.project_code} — ${project.project_name} (Filter: ${activeFilterLabel})`
+          : `${project.project_code} — ${project.project_name}`,
         documentDate,
         preparedBy,
         metadata: [
@@ -75,7 +142,7 @@ export function QuotationDocumentPage() {
           { label: 'Expected End', value: formatDisplayDate(project.expected_completion_date) },
         ],
         columns: ['Date', 'Type', 'Description', 'Reference', 'Currency', 'Total (SH.)', 'Total (USD)'],
-        rows: items.map((item) => [
+        rows: filteredItems.map((item) => [
           formatDisplayDate(item.date),
           item.source_type,
           item.description,
@@ -85,23 +152,36 @@ export function QuotationDocumentPage() {
           formatUsd(item.usd_amount ?? item.amount),
         ]),
         columnAlignments: { 5: 'right', 6: 'right' },
-        summaryRows: [
-          { label: 'Total Expenses (USD)', value: formatUsd(project.total_expenses) },
-          { label: 'Total Purchases (USD)', value: formatUsd(project.total_purchases) },
-          { label: 'Total Project Cost (USD)', value: formatUsd(project.total_project_cost), highlight: 'navy' },
-          { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
-          {
-            label: 'Remaining Budget (USD)',
-            value: formatUsd(project.remaining_budget),
-            highlight: project.remaining_budget >= 0 ? 'positive' : 'negative',
-          },
-          {
-            label: 'Profit / Loss (USD)',
-            value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
-            highlight: !project.has_financial_data ? 'muted' : project.profit_loss >= 0 ? 'positive' : 'negative',
-          },
-        ],
-        note: 'All grand totals are in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount - Total Project Cost. Remaining Budget = Project Budget - Total Project Cost.',
+        summaryRows: isFiltered
+          ? [
+              { label: 'Filtered Expenses (USD)', value: formatUsd(filteredExpenses) },
+              { label: 'Filtered Purchases (USD)', value: formatUsd(filteredPurchases) },
+              { label: 'Filtered Total (USD)', value: formatUsd(filteredTotal), highlight: 'navy' },
+              { label: 'Overall Project Cost (USD)', value: formatUsd(project.total_project_cost) },
+              { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
+              {
+                label: 'Profit / Loss (USD)',
+                value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
+                highlight: !project.has_financial_data ? 'muted' : project.profit_loss >= 0 ? 'positive' : 'negative',
+              },
+            ]
+          : [
+              { label: 'Total Expenses (USD)', value: formatUsd(project.total_expenses) },
+              { label: 'Total Purchases (USD)', value: formatUsd(project.total_purchases) },
+              { label: 'Total Project Cost (USD)', value: formatUsd(project.total_project_cost), highlight: 'navy' },
+              { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
+              {
+                label: 'Remaining Budget (USD)',
+                value: formatUsd(project.remaining_budget),
+                highlight: project.remaining_budget >= 0 ? 'positive' : 'negative',
+              },
+              {
+                label: 'Profit / Loss (USD)',
+                value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
+                highlight: !project.has_financial_data ? 'muted' : project.profit_loss >= 0 ? 'positive' : 'negative',
+              },
+            ],
+        // note: 'All grand totals are in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount - Total Project Cost. Remaining Budget = Project Budget - Total Project Cost.',
       });
     } finally {
       setExporting(false);
@@ -116,10 +196,14 @@ export function QuotationDocumentPage() {
       icon: 'status',
       tone: project.status === 'Cancelled' ? 'negative' : 'positive',
     },
-    { label: 'Transactions:', value: String(items.length), icon: 'count' },
+    {
+      label: isFiltered ? 'Matching:' : 'Transactions:',
+      value: isFiltered ? `${filteredItems.length} / ${items.length}` : String(items.length),
+      icon: 'count',
+    },
   ];
 
-  const mobileTransactions: MobileReportTransactionRow[] = items.map((item) => ({
+  const mobileTransactions: MobileReportTransactionRow[] = filteredItems.map((item) => ({
     key: `${item.source_type}-${item.id}`,
     date: formatDisplayDate(item.date),
     badge: item.source_type,
@@ -132,25 +216,41 @@ export function QuotationDocumentPage() {
     amount: formatUsd(item.usd_amount ?? item.amount),
   }));
 
-  const mobileSummaryLeft: MobileReportSummaryItem[] = [
-    { label: 'Total Expenses (USD)', value: formatUsd(project.total_expenses) },
-    { label: 'Total Purchases (USD)', value: formatUsd(project.total_purchases) },
-    { label: 'Total Project Cost (USD)', value: formatUsd(project.total_project_cost), tone: 'navy' },
-  ];
+  const mobileSummaryLeft: MobileReportSummaryItem[] = isFiltered
+    ? [
+        { label: 'Filtered Expenses', value: formatUsd(filteredExpenses) },
+        { label: 'Filtered Purchases', value: formatUsd(filteredPurchases) },
+        { label: 'Filtered Total (USD)', value: formatUsd(filteredTotal), tone: 'navy' },
+      ]
+    : [
+        { label: 'Total Expenses (USD)', value: formatUsd(project.total_expenses) },
+        { label: 'Total Purchases (USD)', value: formatUsd(project.total_purchases) },
+        { label: 'Total Project Cost (USD)', value: formatUsd(project.total_project_cost), tone: 'navy' },
+      ];
 
-  const mobileSummaryRight: MobileReportSummaryItem[] = [
-    { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
-    {
-      label: 'Remaining Budget (USD)',
-      value: formatUsd(project.remaining_budget),
-      tone: project.remaining_budget >= 0 ? 'positive' : 'negative',
-    },
-    {
-      label: 'Profit / Loss (USD)',
-      value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
-      tone: !project.has_financial_data ? 'default' : project.profit_loss >= 0 ? 'positive' : 'negative',
-    },
-  ];
+  const mobileSummaryRight: MobileReportSummaryItem[] = isFiltered
+    ? [
+        { label: 'Project Total Cost', value: formatUsd(project.total_project_cost) },
+        { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
+        {
+          label: 'Profit / Loss (USD)',
+          value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
+          tone: !project.has_financial_data ? 'default' : project.profit_loss >= 0 ? 'positive' : 'negative',
+        },
+      ]
+    : [
+        { label: 'Contract Amount (USD)', value: formatUsd(project.contract_amount) },
+        {
+          label: 'Remaining Budget (USD)',
+          value: formatUsd(project.remaining_budget),
+          tone: project.remaining_budget >= 0 ? 'positive' : 'negative',
+        },
+        {
+          label: 'Profit / Loss (USD)',
+          value: project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00',
+          tone: !project.has_financial_data ? 'default' : project.profit_loss >= 0 ? 'positive' : 'negative',
+        },
+      ];
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -184,6 +284,98 @@ export function QuotationDocumentPage() {
         </div>
       </div>
 
+      {/* In-Project Quotation Filter Bar */}
+      <div className="no-print bg-white border border-[#E2E8F0] rounded-xl lg:rounded-lg p-3 sm:p-4 space-y-2.5 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+          {/* Specific Item Search (e.g. wastaad, alaab, ref) */}
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search inside project (e.g., wastaad, alaab, ref)..."
+              aria-label="Filter transactions inside project"
+              className="w-full h-10 pl-9 pr-9 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F2342] rounded"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Type Filter Pills */}
+          <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-lg shrink-0">
+            {(['All', 'Expense', 'Purchase'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTypeFilter(t)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap flex-1 sm:flex-none ${
+                  typeFilter === t ? 'bg-[#0F2342] text-white shadow-xs' : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                {t === 'All' ? 'All Types' : t === 'Expense' ? 'Expenses' : 'Purchases'}
+              </button>
+            ))}
+          </div>
+
+          {/* Date Range Filter */}
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              aria-label="Filter from date"
+              title="From date"
+              className="h-10 px-2.5 text-xs font-mono bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+            />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              aria-label="Filter to date"
+              title="To date"
+              className="h-10 px-2.5 text-xs font-mono bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+            />
+          </div>
+        </div>
+
+        {isFiltered && (
+          <div className="bg-[#EBF3FB] border border-[#BFDBFE] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-[#0F2342] min-w-0">
+              <Filter className="w-3.5 h-3.5 shrink-0 text-[#1D4ED8]" />
+              <span className="font-semibold">
+                Filter: {activeFilterLabel}
+              </span>
+              <span className="text-[#475569]">•</span>
+              <span>
+                Showing <strong className="font-mono">{filteredItems.length}</strong> of{' '}
+                <strong className="font-mono">{items.length}</strong>
+              </span>
+              <span className="text-[#475569]">•</span>
+              <span>
+                Filtered Total: <strong className="font-mono text-[#0F2342]">{formatUsd(filteredTotal)}</strong>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#0F2342] bg-white border border-[#CBD5E1] hover:bg-slate-50 rounded-md transition-colors shrink-0"
+            >
+              <X className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* Mobile Document View (App / PWA) */}
       <div className="md:hidden print:hidden">
         <MobileReportView
@@ -191,12 +383,20 @@ export function QuotationDocumentPage() {
           documentDate={documentDate}
           preparedBy={preparedBy}
           bannerTitle={`${project.project_code} — ${project.project_name}`}
-          bannerSubtitle={company.quotation_header || 'Project Quotation / Financial Report'}
+          bannerSubtitle={
+            isFiltered
+              ? `Filtered: ${activeFilterLabel}`
+              : company.quotation_header || 'Project Quotation / Financial Report'
+          }
           project={project}
           metadataItems={mobileMetadata}
-          sectionTitle="Project Transactions"
+          sectionTitle={isFiltered ? `Filtered Transactions (${filteredItems.length})` : 'Project Transactions'}
           transactionRows={mobileTransactions}
-          emptyMessage="No expenses or purchases recorded for this project yet."
+          emptyMessage={
+            isFiltered
+              ? 'No items match your current filter inside this project.'
+              : 'No expenses or purchases recorded for this project yet.'
+          }
           summaryLeft={mobileSummaryLeft}
           summaryRight={mobileSummaryRight}
           formatUsd={formatUsd}
@@ -269,6 +469,18 @@ export function QuotationDocumentPage() {
           </div>
         </div>
 
+        {/* Active Filter Note inside A4 Document */}
+        {isFiltered && (
+          <div className="mb-4 px-3 py-2 bg-[#EBF3FB] border border-[#BFDBFE] rounded text-xs text-[#0F2342] flex items-center justify-between gap-4">
+            <span>
+              <strong>Active Filter:</strong> {activeFilterLabel}
+            </span>
+            <span className="font-mono">
+              Showing {filteredItems.length} of {items.length} transactions
+            </span>
+          </div>
+        )}
+
         {/* Itemized Costs Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -284,14 +496,16 @@ export function QuotationDocumentPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-xs">
-              {items.length === 0 ? (
+              {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-500">
-                    No expenses or purchases recorded for this project yet.
+                    {isFiltered
+                      ? 'No items match your current filter inside this project.'
+                      : 'No expenses or purchases recorded for this project yet.'}
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
+                filteredItems.map((item) => (
                   <tr key={`${item.source_type}-${item.id}`} className="even:bg-slate-50/70">
                     <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">
                       {formatDisplayDate(item.date)}
@@ -318,63 +532,114 @@ export function QuotationDocumentPage() {
         </div>
 
         {/* Financial Summary */}
-        <div className="mt-8 flex flex-col sm:flex-row justify-between gap-6 items-start">
-          <div className="text-xs text-slate-600 max-w-sm space-y-1.5">
+        <div className="mt-8 flex flex-col sm:flex-row justify-end gap-6 items-start">
+          {/* <div className="text-xs text-slate-600 max-w-sm space-y-1.5">
             <p className="font-semibold text-slate-800">Financial Calculation Note</p>
             <p>
               All totals are calculated from verified project transactions in USD ($). Total Project Cost = Total Expenses + Total Purchases. Profit / Loss = Contract Amount − Total Project Cost. Remaining Budget = Project Budget − Total Project Cost.
             </p>
-          </div>
+          </div> */}
 
           <div className="w-full sm:w-80 bg-slate-50/70 border border-slate-200 rounded-md p-4 space-y-2.5 text-xs">
-            <div className="flex justify-between gap-4">
-              <span className="text-slate-600">Total Expenses (USD)</span>
-              <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                {formatUsd(project.total_expenses)}
-              </span>
-            </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-slate-600">Total Purchases (USD)</span>
-              <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                {formatUsd(project.total_purchases)}
-              </span>
-            </div>
-            <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
-              <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
-              <span className="font-mono font-bold text-slate-900 tabular-nums">
-                {formatUsd(project.total_project_cost)}
-              </span>
-            </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-slate-600">Contract Amount (USD)</span>
-              <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                {formatUsd(project.contract_amount)}
-              </span>
-            </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-slate-600">Remaining Budget (USD)</span>
-              <span
-                className={`font-mono font-semibold tabular-nums ${
-                  project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-600'
-                }`}
-              >
-                {formatUsd(project.remaining_budget)}
-              </span>
-            </div>
-            <div className="flex justify-between gap-4 pt-2 border-t border-slate-200 text-[13px]">
-              <span className="font-bold text-slate-900">Profit / Loss (USD)</span>
-              <span
-                className={`font-mono font-bold tabular-nums ${
-                  !project.has_financial_data
-                    ? 'text-slate-500'
-                    : project.profit_loss >= 0
-                    ? 'text-emerald-600'
-                    : 'text-red-600'
-                }`}
-              >
-                {project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00'}
-              </span>
-            </div>
+            {isFiltered ? (
+              <>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Filtered Expenses (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(filteredExpenses)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Filtered Purchases (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(filteredPurchases)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
+                  <span className="font-bold text-[#0F2342]">Filtered Total (USD)</span>
+                  <span className="font-mono font-bold text-[#0F2342] tabular-nums">
+                    {formatUsd(filteredTotal)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
+                  <span className="text-slate-600">Overall Project Cost (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(project.total_project_cost)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Contract Amount (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(project.contract_amount)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 pt-2 border-t border-slate-200 text-[13px]">
+                  <span className="font-bold text-slate-900">Overall Profit / Loss (USD)</span>
+                  <span
+                    className={`font-mono font-bold tabular-nums ${
+                      !project.has_financial_data
+                        ? 'text-slate-500'
+                        : project.profit_loss >= 0
+                        ? 'text-emerald-600'
+                        : 'text-red-600'
+                    }`}
+                  >
+                    {project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00'}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Total Expenses (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(project.total_expenses)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Total Purchases (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(project.total_purchases)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
+                  <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
+                  <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    {formatUsd(project.total_project_cost)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Contract Amount (USD)</span>
+                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(project.contract_amount)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-600">Remaining Budget (USD)</span>
+                  <span
+                    className={`font-mono font-semibold tabular-nums ${
+                      project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-600'
+                    }`}
+                  >
+                    {formatUsd(project.remaining_budget)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 pt-2 border-t border-slate-200 text-[13px]">
+                  <span className="font-bold text-slate-900">Profit / Loss (USD)</span>
+                  <span
+                    className={`font-mono font-bold tabular-nums ${
+                      !project.has_financial_data
+                        ? 'text-slate-500'
+                        : project.profit_loss >= 0
+                        ? 'text-emerald-600'
+                        : 'text-red-600'
+                    }`}
+                  >
+                    {project.has_financial_data ? formatUsd(project.profit_loss) : '$0.00'}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
