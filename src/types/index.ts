@@ -63,6 +63,30 @@ export interface ProjectRevenue {
   created_at?: string;
 }
 
+export type ProjectDocumentCategory =
+  | 'Notary Agreement'
+  | 'Contract'
+  | 'Photo'
+  | 'Permit / License'
+  | 'BOQ / Drawing'
+  | 'Invoice / Receipt'
+  | 'Other';
+
+export interface ProjectDocument {
+  id: number;
+  project_id: number;
+  title: string;
+  category: ProjectDocumentCategory;
+  reference_number: string;
+  notes: string;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  uploaded_by: number | null;
+  uploaded_by_name?: string | null;
+  created_at: string;
+}
+
 export interface Project {
   id: number;
   project_code: string;
@@ -87,6 +111,7 @@ export interface Project {
   total_purchases: number;
   materials_consumed: number;
   purchase_count: number;
+  document_count?: number;
   direct_project_costs: number;
   actual_project_costs: number;
   total_project_cost: number;

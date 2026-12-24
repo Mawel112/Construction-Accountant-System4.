@@ -1,12 +1,29 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Pencil, Trash2, ArrowUpRight, X } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, ArrowUpRight, X, Paperclip, Upload } from 'lucide-react';
 import { api, extractApiError } from '../services/api.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { formatCurrency, formatDisplayDate, todayIsoDate } from '../utils/format.ts';
-import type { Project, ProjectStatus } from '../types/index.ts';
+import {
+  ACCEPT_DOCUMENT_TYPES,
+  DOCUMENT_CATEGORIES,
+  defaultDocTitleFromFile,
+  fileToBase64,
+  formatFileSize,
+  inferCategoryFromFile,
+  validateDocumentFile,
+} from '../utils/documents.ts';
+import type { Project, ProjectDocumentCategory, ProjectStatus } from '../types/index.ts';
+
+interface QueuedProjectDoc {
+  key: string;
+  file: File;
+  title: string;
+  category: ProjectDocumentCategory;
+  reference_number: string;
+}
 
 const STATUS_OPTIONS: ProjectStatus[] = ['Planning', 'Active', 'On Hold', 'Completed', 'Cancelled'];
 
@@ -52,6 +69,8 @@ export function ProjectsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [form, setForm] = useState<ProjectFormState>(emptyForm());
+  const [queuedDocs, setQueuedDocs] = useState<QueuedProjectDoc[]>([]);
+  const docFileInputRef = useRef<HTMLInputElement | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
@@ -78,6 +97,7 @@ export function ProjectsPage() {
   const openCreate = () => {
     setEditingProject(null);
     setForm(emptyForm());
+    setQueuedDocs([]);
     setModalOpen(true);
   };
 
@@ -96,7 +116,31 @@ export function ProjectsPage() {
       description: p.description || '',
       status: p.status,
     });
+    setQueuedDocs([]);
     setModalOpen(true);
+  };
+
+  const handleQueueProjectDocs = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const valid: QueuedProjectDoc[] = [];
+    for (const file of Array.from(files)) {
+      const err = validateDocumentFile(file);
+      if (err) {
+        showError(err);
+        continue;
+      }
+      valid.push({
+        key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        title: defaultDocTitleFromFile(file.name),
+        category: inferCategoryFromFile(file),
+        reference_number: '',
+      });
+    }
+    if (valid.length > 0) {
+      setQueuedDocs((prev) => [...prev, ...valid]);
+    }
+    if (docFileInputRef.current) docFileInputRef.current.value = '';
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -110,13 +154,47 @@ export function ProjectsPage() {
         recorded_revenue: form.recorded_revenue.trim() === '' ? null : Number(form.recorded_revenue),
         project_budget: Number(form.project_budget || 0),
       };
+      let targetProjectId: number;
       if (editingProject) {
         await api.put(`/projects/${editingProject.id}`, payload);
-        showSuccess(`Updated project ${payload.project_code}.`);
+        targetProjectId = editingProject.id;
       } else {
-        await api.post('/projects', payload);
-        showSuccess(`Created project ${payload.project_code}.`);
+        const res = await api.post<Project>('/projects', payload);
+        targetProjectId = res.data.id;
       }
+
+      let uploadedDocsCount = 0;
+      let failedDocsCount = 0;
+      for (const docItem of queuedDocs) {
+        try {
+          const base64 = await fileToBase64(docItem.file);
+          await api.post(`/projects/${targetProjectId}/documents`, {
+            title: docItem.title.trim() || defaultDocTitleFromFile(docItem.file.name),
+            category: docItem.category,
+            reference_number: docItem.reference_number.trim(),
+            file_name: docItem.file.name,
+            mime_type: docItem.file.type,
+            file_data_base64: base64,
+          });
+          uploadedDocsCount += 1;
+        } catch {
+          failedDocsCount += 1;
+        }
+      }
+
+      if (failedDocsCount > 0) {
+        showError(
+          `Project ${payload.project_code} saved (${uploadedDocsCount} doc uploaded), but ${failedDocsCount} document(s) failed to upload.`
+        );
+      } else if (uploadedDocsCount > 0) {
+        showSuccess(
+          `${editingProject ? 'Updated' : 'Created'} project ${payload.project_code} with ${uploadedDocsCount} document${uploadedDocsCount > 1 ? 's' : ''}.`
+        );
+      } else {
+        showSuccess(`${editingProject ? 'Updated' : 'Created'} project ${payload.project_code}.`);
+      }
+
+      setQueuedDocs([]);
       setModalOpen(false);
       await loadProjects();
     } catch (err) {
@@ -146,8 +224,8 @@ export function ProjectsPage() {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Projects Directory</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-xl font-bold text-[#071E3D]">Projects Directory</h2>
+          <p className="text-sm text-slate-500">
             Manage construction contracts, budgets, timelines, and linked financial activity.
           </p>
         </div>
@@ -155,7 +233,7 @@ export function ProjectsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>New Project</span>
@@ -164,28 +242,28 @@ export function ProjectsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="app-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by code (PR1), project name, client, or location..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+            className="w-full pl-10 pr-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl overflow-x-auto">
           {['All', ...STATUS_OPTIONS].map((status) => (
             <button
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === status
-                  ? 'bg-white text-[#0F2342] shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#0B4A99] font-semibold shadow-sm'
+                  : 'text-slate-600 font-medium hover:text-[#071E3D]'
               }`}
             >
               {status}
@@ -198,41 +276,51 @@ export function ProjectsPage() {
       <div className="md:hidden space-y-4">
         {loading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white border border-slate-200 rounded-lg p-4 space-y-3 animate-pulse">
-              <div className="h-5 bg-slate-100 rounded w-1/2" />
-              <div className="h-24 bg-slate-100 rounded" />
+            <div key={i} className="app-card p-4 space-y-3 animate-pulse">
+              <div className="h-5 bg-slate-100 rounded-lg w-1/2" />
+              <div className="h-24 bg-slate-100 rounded-lg" />
             </div>
           ))
         ) : projects.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-sm text-slate-500">
+          <div className="app-card p-8 text-center text-sm text-slate-500">
             No matching projects found.
           </div>
         ) : (
           projects.map((p) => (
-            <div key={p.id} className="bg-white border border-slate-200 rounded-lg p-4 space-y-3 shadow-xs">
+            <div key={p.id} className="app-card p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Link to={`/projects/${p.id}`} className="font-mono font-bold text-sm text-[#0F2342] hover:underline">
+                    <Link to={`/projects/${p.id}`} className="font-mono font-bold text-sm text-[#0B4A99] hover:underline">
                       {p.project_code}
                     </Link>
                     <span
                       className={`text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 ${
                         p.status === 'Active'
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-700 bg-emerald-50'
                           : p.status === 'Completed'
-                          ? 'text-[#0F2342]'
+                          ? 'text-[#0B4A99] bg-blue-50'
                           : p.status === 'On Hold'
-                          ? 'text-amber-700'
+                          ? 'text-amber-700 bg-amber-50'
                           : p.status === 'Cancelled'
-                          ? 'text-red-700'
+                          ? 'text-red-700 bg-red-50'
                           : 'text-slate-600'
                       }`}
                     >
                       {p.status}
                     </span>
+                    {Boolean(p.document_count && p.document_count > 0) && (
+                      <Link
+                        to={`/projects/${p.id}?tab=documents`}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B4A99] bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full"
+                        title="View attached project documents"
+                      >
+                        <Paperclip className="w-3 h-3" />
+                        <span>{p.document_count}</span>
+                      </Link>
+                    )}
                   </div>
-                  <Link to={`/projects/${p.id}`} className="block font-semibold text-slate-900 mt-1">
+                  <Link to={`/projects/${p.id}`} className="block font-semibold text-[#071E3D] mt-1">
                     {p.project_name}
                   </Link>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -243,7 +331,7 @@ export function ProjectsPage() {
                 <div className="flex items-center gap-1 shrink-0">
                   <Link
                     to={`/projects/${p.id}`}
-                    className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                    className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                     title="Open Project Ledger"
                   >
                     <ArrowUpRight className="w-4 h-4" />
@@ -253,7 +341,7 @@ export function ProjectsPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(p)}
-                        className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                        className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                         title="Edit Project"
                       >
                         <Pencil className="w-4 h-4" />
@@ -261,7 +349,7 @@ export function ProjectsPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(p)}
-                        className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                        className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                         title="Delete Project"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -271,7 +359,7 @@ export function ProjectsPage() {
                 </div>
               </div>
 
-              <div className="bg-slate-50/70 border border-slate-200 rounded-md p-3 space-y-1.5 text-xs">
+              <div className="bg-[#F5F8FC] border border-slate-100 rounded-xl p-3 space-y-1.5 text-xs">
                 <div className="flex justify-between gap-3">
                   <span className="text-slate-600">Total Expenses (USD)</span>
                   <span className="font-mono font-semibold text-slate-900 tabular-nums">
@@ -327,11 +415,11 @@ export function ProjectsPage() {
       </div>
 
       {/* Projects Desktop Table */}
-      <div className="hidden md:block bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className="hidden md:block app-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                 <th className="py-3 px-4">Code</th>
                 <th className="py-3 px-4">Project &amp; Client</th>
                 <th className="py-3 px-4">Status</th>
@@ -344,12 +432,12 @@ export function ProjectsPage() {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-slate-100 text-sm">
               {loading ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <tr key={i}>
                     <td colSpan={10} className="py-4 px-4">
-                      <div className="h-5 bg-slate-100 rounded animate-pulse" />
+                      <div className="h-5 bg-slate-100 rounded-lg animate-pulse" />
                     </td>
                   </tr>
                 ))
@@ -361,33 +449,45 @@ export function ProjectsPage() {
                 </tr>
               ) : (
                 projects.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-semibold text-[#0F2342] whitespace-nowrap">
+                  <tr key={p.id} className="hover:bg-[#F8FAFD] transition-colors">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[#0B4A99] whitespace-nowrap">
                       <Link to={`/projects/${p.id}`} className="hover:underline">
                         {p.project_code}
                       </Link>
                     </td>
                     <td className="py-3.5 px-4">
-                      <Link to={`/projects/${p.id}`} className="font-semibold text-slate-900 hover:text-[#0F2342]">
+                      <Link to={`/projects/${p.id}`} className="font-semibold text-[#071E3D] hover:text-[#0B4A99]">
                         {p.project_name}
                       </Link>
-                      <div className="text-xs text-slate-500 mt-0.5">
-                        {p.client_name} · {formatDisplayDate(p.start_date)} – {formatDisplayDate(p.expected_completion_date)}
+                      <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span>
+                          {p.client_name} · {formatDisplayDate(p.start_date)} – {formatDisplayDate(p.expected_completion_date)}
+                        </span>
+                        {Boolean(p.document_count && p.document_count > 0) && (
+                          <Link
+                            to={`/projects/${p.id}?tab=documents`}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B4A99] bg-blue-50 hover:bg-blue-100 px-1.5 py-0.5 rounded-full"
+                            title="View attached project documents"
+                          >
+                            <Paperclip className="w-3 h-3" />
+                            <span>{p.document_count} doc{p.document_count === 1 ? '' : 's'}</span>
+                          </Link>
+                        )}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs font-medium whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-xs font-semibold whitespace-nowrap">
                       <span
-                        className={
+                        className={`px-2 py-0.5 rounded-full ${
                           p.status === 'Active'
-                            ? 'text-emerald-700'
+                            ? 'text-emerald-700 bg-emerald-50'
                             : p.status === 'Completed'
-                            ? 'text-[#0F2342]'
+                            ? 'text-[#0B4A99] bg-blue-50'
                             : p.status === 'On Hold'
-                            ? 'text-amber-700'
+                            ? 'text-amber-700 bg-amber-50'
                             : p.status === 'Cancelled'
-                            ? 'text-red-700'
-                            : 'text-slate-600'
-                        }
+                            ? 'text-red-700 bg-red-50'
+                            : 'text-slate-600 bg-slate-100'
+                        }`}
                       >
                         {p.status}
                       </span>
@@ -398,7 +498,7 @@ export function ProjectsPage() {
                     <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                       {formatCurrency(p.total_purchases, symbol)}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-900 font-semibold whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-[#071E3D] font-semibold whitespace-nowrap">
                       {formatCurrency(p.total_project_cost, symbol)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-800 whitespace-nowrap">
@@ -426,7 +526,7 @@ export function ProjectsPage() {
                       <div className="inline-flex items-center gap-1.5">
                         <Link
                           to={`/projects/${p.id}`}
-                          className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                          className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                           title="Open Project Ledger"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -436,7 +536,7 @@ export function ProjectsPage() {
                             <button
                               type="button"
                               onClick={() => openEdit(p)}
-                              className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                              className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                               title="Edit Project"
                             >
                               <Pencil className="w-4 h-4" />
@@ -444,7 +544,7 @@ export function ProjectsPage() {
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(p)}
-                              className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                              className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                               title="Delete Project"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -463,17 +563,17 @@ export function ProjectsPage() {
 
       {/* Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#041D3D]/55 backdrop-blur-[1px] overflow-y-auto overscroll-contain p-3 sm:p-4">
           <div className="min-h-full flex items-end sm:items-center justify-center">
-            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
-              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
-                <h3 className="text-base font-semibold text-slate-900">
+            <div className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-2xl shadow-[0_24px_50px_rgba(4,29,61,0.22)] flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+                <h3 className="text-base font-bold text-[#071E3D]">
                   {editingProject ? `Edit Project — ${editingProject.project_code}` : 'Create New Project'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1"
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -490,7 +590,7 @@ export function ProjectsPage() {
                         value={form.project_code}
                         onChange={(e) => setForm({ ...form, project_code: e.target.value.toUpperCase() })}
                         placeholder="PR1"
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -501,7 +601,7 @@ export function ProjectsPage() {
                         value={form.project_name}
                         onChange={(e) => setForm({ ...form, project_name: e.target.value })}
                         placeholder="Building Construction"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
@@ -514,7 +614,7 @@ export function ProjectsPage() {
                         required
                         value={form.client_name}
                         onChange={(e) => setForm({ ...form, client_name: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -524,7 +624,7 @@ export function ProjectsPage() {
                         required
                         value={form.location}
                         onChange={(e) => setForm({ ...form, location: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
@@ -537,7 +637,7 @@ export function ProjectsPage() {
                         required
                         value={form.start_date}
                         onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -547,7 +647,7 @@ export function ProjectsPage() {
                         required
                         value={form.expected_completion_date}
                         onChange={(e) => setForm({ ...form, expected_completion_date: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -555,7 +655,7 @@ export function ProjectsPage() {
                       <select
                         value={form.status}
                         onChange={(e) => setForm({ ...form, status: e.target.value as ProjectStatus })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         {STATUS_OPTIONS.map((st) => (
                           <option key={st} value={st}>
@@ -576,7 +676,7 @@ export function ProjectsPage() {
                         required
                         value={form.contract_amount}
                         onChange={(e) => setForm({ ...form, contract_amount: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -588,7 +688,7 @@ export function ProjectsPage() {
                         required
                         value={form.project_budget}
                         onChange={(e) => setForm({ ...form, project_budget: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -602,7 +702,7 @@ export function ProjectsPage() {
                         value={form.recorded_revenue}
                         onChange={(e) => setForm({ ...form, recorded_revenue: e.target.value })}
                         placeholder="$0.00 until recorded"
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                       <p className="text-[11px] text-slate-500 mt-1">
                         Only recognized on Active/On Hold/Completed projects. Record dated receipts in Project Details.
@@ -616,23 +716,141 @@ export function ProjectsPage() {
                       rows={3}
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                     />
+                  </div>
+
+                  {/* Project Reference Documents & Photos */}
+                  <div className="pt-2 border-t border-slate-100 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#071E3D]">
+                          Documents &amp; Photos (Tixraac) <span className="font-normal text-slate-400">(optional)</span>
+                        </label>
+                        <p className="text-[11px] text-slate-500">
+                          Attach notary signed agreements, contracts, permits, BOQs, or site photos (PDF, JPG, PNG, Word, Excel · max 8 MB).
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => docFileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B4A99] bg-blue-50 hover:bg-blue-100 border border-blue-200/70 rounded-xl transition-colors cursor-pointer shrink-0"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Add Files</span>
+                      </button>
+                      <input
+                        ref={docFileInputRef}
+                        type="file"
+                        multiple
+                        accept={ACCEPT_DOCUMENT_TYPES}
+                        onChange={(e) => handleQueueProjectDocs(e.target.files)}
+                        className="hidden"
+                      />
+                    </div>
+
+                    {editingProject && Boolean(editingProject.document_count && editingProject.document_count > 0) && (
+                      <div className="text-xs text-slate-600 bg-[#F5F8FC] border border-slate-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Paperclip className="w-3.5 h-3.5 text-[#0B4A99]" />
+                          <span>
+                            {editingProject.document_count} document{editingProject.document_count === 1 ? '' : 's'} already attached.
+                          </span>
+                        </span>
+                        <Link
+                          to={`/projects/${editingProject.id}?tab=documents`}
+                          onClick={() => setModalOpen(false)}
+                          className="font-semibold text-[#0B4A99] hover:underline whitespace-nowrap"
+                        >
+                          View Archive
+                        </Link>
+                      </div>
+                    )}
+
+                    {queuedDocs.length > 0 && (
+                      <div className="space-y-2">
+                        {queuedDocs.map((docItem, idx) => (
+                          <div
+                            key={docItem.key}
+                            className="p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] space-y-2"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-medium text-[#071E3D] truncate">
+                                {docItem.file.name}{' '}
+                                <span className="text-[11px] font-mono text-slate-400">
+                                  ({formatFileSize(docItem.file.size)})
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setQueuedDocs((prev) => prev.filter((q) => q.key !== docItem.key))}
+                                className="p-1 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer shrink-0"
+                                title="Remove attachment"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              <input
+                                type="text"
+                                value={docItem.title}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setQueuedDocs((prev) =>
+                                    prev.map((q, i) => (i === idx ? { ...q, title: val } : q))
+                                  );
+                                }}
+                                placeholder="Document title"
+                                className="px-2.5 py-1.5 text-xs border border-slate-200 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
+                              />
+                              <select
+                                value={docItem.category}
+                                onChange={(e) => {
+                                  const val = e.target.value as ProjectDocumentCategory;
+                                  setQueuedDocs((prev) =>
+                                    prev.map((q, i) => (i === idx ? { ...q, category: val } : q))
+                                  );
+                                }}
+                                className="px-2.5 py-1.5 text-xs border border-slate-200 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
+                              >
+                                {DOCUMENT_CATEGORIES.map((cat) => (
+                                  <option key={cat} value={cat}>
+                                    {cat}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                type="text"
+                                value={docItem.reference_number}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setQueuedDocs((prev) =>
+                                    prev.map((q, i) => (i === idx ? { ...q, reference_number: val } : q))
+                                  );
+                                }}
+                                placeholder="Ref # (optional)"
+                                className="px-2.5 py-1.5 text-xs font-mono border border-slate-200 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-[#F5F8FC] flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                    className="px-5 py-2 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
                   >
                     {saving ? 'Saving...' : editingProject ? 'Update Project' : 'Create Project'}
                   </button>

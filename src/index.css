@@ -113,8 +113,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f3f6fa;
+    color: #0f1e36;
   }
 
   h1, h2, h3, h4 {
@@ -122,9 +122,98 @@
   }
 }
 
+/* Design System Surfaces & Gradients */
 .hero-navy-gradient {
-  background-color: #0f2342;
-  background-image: linear-gradient(135deg, #0f2342 0%, #163a70 52%, #1d56a6 100%);
+  background-color: #06316e;
+  background-image: linear-gradient(108deg, #052a60 0%, #094997 56%, #0e6bc6 100%);
+}
+
+.app-sidebar-gradient {
+  background-color: #042856;
+  background-image: linear-gradient(180deg, #052d63 0%, #04244d 58%, #031d3f 100%);
+}
+
+.app-nav-active {
+  background-color: #0ea5e9;
+  background-image: linear-gradient(90deg, #00c2de 0%, #0f8ff4 100%);
+  box-shadow: 0 6px 18px rgba(0, 180, 216, 0.28);
+}
+
+.app-btn-gradient {
+  background-color: #1654e8;
+  background-image: linear-gradient(90deg, #1654e8 0%, #00b4d8 100%);
+  box-shadow: 0 6px 18px rgba(22, 84, 232, 0.24);
+}
+
+.app-btn-gradient:hover {
+  background-image: linear-gradient(90deg, #1248cc 0%, #00a2c2 100%);
+}
+
+.app-login-bg {
+  background-color: #032248;
+  background-image:
+    radial-gradient(circle at 22% 28%, rgba(14, 110, 199, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 80% 72%, rgba(0, 120, 212, 0.28) 0%, transparent 50%),
+    linear-gradient(135deg, #011834 0%, #043266 52%, #022044 100%);
+}
+
+.app-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(15, 35, 66, 0.04);
+}
+
+.app-card-hover {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-card-hover:hover {
+  box-shadow: 0 10px 26px rgba(15, 35, 66, 0.075);
+}
+
+.app-icon-blue {
+  background-image: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  box-shadow: 0 6px 14px rgba(14, 165, 233, 0.24);
+}
+
+.app-icon-cyan {
+  background-image: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+  box-shadow: 0 6px 14px rgba(6, 182, 212, 0.24);
+}
+
+.app-icon-emerald {
+  background-image: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.24);
+}
+
+.app-icon-violet {
+  background-image: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+  box-shadow: 0 6px 14px rgba(99, 102, 241, 0.24);
+}
+
+.app-icon-rose {
+  background-image: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  box-shadow: 0 6px 14px rgba(244, 63, 94, 0.24);
+}
+
+.app-icon-amber {
+  background-image: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 6px 14px rgba(245, 158, 11, 0.24);
+}
+
+.app-icon-navy {
+  background-image: linear-gradient(135deg, #1e3a8a 0%, #0f2342 100%);
+  box-shadow: 0 6px 14px rgba(15, 35, 66, 0.24);
+}
+
+.app-icon-teal {
+  background-image: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  box-shadow: 0 6px 14px rgba(20, 184, 166, 0.24);
+}
+
+.app-progress-fill {
+  background-image: linear-gradient(90deg, #0ea5e9 0%, #00c2de 55%, #0d9488 100%);
 }
 
 .tabular-nums {

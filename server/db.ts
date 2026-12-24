@@ -208,6 +208,23 @@ export function initDatabase(): void {
       FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
     );
 
+    CREATE TABLE IF NOT EXISTS project_documents (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'Other',
+      reference_number TEXT DEFAULT '',
+      notes TEXT DEFAULT '',
+      file_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      file_size INTEGER NOT NULL,
+      file_data BLOB NOT NULL,
+      uploaded_by INTEGER,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+      FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+    );
+
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER,
@@ -227,6 +244,7 @@ export function initDatabase(): void {
     CREATE INDEX IF NOT EXISTS idx_purchases_date ON purchases(purchase_date);
     CREATE INDEX IF NOT EXISTS idx_revenues_project ON project_revenues(project_id);
     CREATE INDEX IF NOT EXISTS idx_revenues_date ON project_revenues(revenue_date);
+    CREATE INDEX IF NOT EXISTS idx_project_documents_project ON project_documents(project_id);
     CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at DESC);
   `);
 

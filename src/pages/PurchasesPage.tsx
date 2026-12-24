@@ -248,19 +248,19 @@ export function PurchasesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Purchases &amp; Suppliers</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-xl font-bold text-[#071E3D]">Purchases &amp; Suppliers</h2>
+          <p className="text-sm text-slate-500">
             Track construction material procurement in USD ($) or Somaliland Shilling (SH.) with automatic totals.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-md">
+          <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl">
             <button
               type="button"
               onClick={() => setTab('purchases')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                tab === 'purchases' ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                tab === 'purchases' ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
               }`}
             >
               Purchases ({purchases.length})
@@ -268,8 +268,8 @@ export function PurchasesPage() {
             <button
               type="button"
               onClick={() => setTab('suppliers')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                tab === 'suppliers' ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                tab === 'suppliers' ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
               }`}
             >
               Suppliers ({suppliers.length})
@@ -281,7 +281,7 @@ export function PurchasesPage() {
               type="button"
               onClick={openNewPurchase}
               disabled={projects.length === 0 || suppliers.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Record Purchase</span>
@@ -290,7 +290,7 @@ export function PurchasesPage() {
             <button
               type="button"
               onClick={openNewSupplier}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Supplier</span>
@@ -301,22 +301,22 @@ export function PurchasesPage() {
 
       {tab === 'purchases' ? (
         <>
-          <div className="bg-white border border-slate-200 rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="app-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search item, invoice, or supplier..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                className="w-full pl-10 pr-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
 
             <select
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             >
               <option value="all">All Projects</option>
               {projects.map((p) => (
@@ -329,7 +329,7 @@ export function PurchasesPage() {
             <select
               value={supplierFilter}
               onChange={(e) => setSupplierFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             >
               <option value="all">All Suppliers</option>
               {suppliers.map((s) => (
@@ -342,7 +342,7 @@ export function PurchasesPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             >
               <option value="All">All Payment Statuses</option>
               {PAYMENT_STATUSES.map((st) => (
@@ -355,7 +355,7 @@ export function PurchasesPage() {
             <select
               value={currencyFilter}
               onChange={(e) => setCurrencyFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             >
               <option value="All">All Currencies</option>
               <option value="USD">USD ($)</option>
@@ -363,18 +363,18 @@ export function PurchasesPage() {
             </select>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <div className="app-card overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span>
-                Showing <strong className="text-slate-900">{purchases.length}</strong> purchase order(s)
+                Showing <strong className="text-[#071E3D]">{purchases.length}</strong> purchase order(s)
               </span>
               <span className="font-mono tabular-nums">
-                Filtered Total (USD): <strong className="text-[#0F2342] text-sm">{formatUsd(totalPurchasesAmountUsd)}</strong>
+                Filtered Total (USD): <strong className="text-[#0B4A99] text-sm">{formatUsd(totalPurchasesAmountUsd)}</strong>
               </span>
             </div>
 
             {/* Mobile Card View */}
-            <div className="md:hidden divide-y divide-slate-200">
+            <div className="md:hidden divide-y divide-slate-100">
               {loading ? (
                 <div className="p-6 text-center text-sm text-slate-400">Loading purchases...</div>
               ) : purchases.length === 0 ? (
@@ -386,29 +386,29 @@ export function PurchasesPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                           <span className="font-mono text-slate-500">{formatDisplayDate(pu.purchase_date)}</span>
-                          <span className="font-mono font-semibold text-[#0F2342] bg-slate-100 px-1.5 py-0.5 rounded">
+                          <span className="font-mono font-semibold text-[#0B4A99] bg-blue-50 px-1.5 py-0.5 rounded-md">
                             {pu.project_code}
                           </span>
                           <span
-                            className={`font-medium ${
+                            className={`font-semibold px-2 py-0.5 rounded-full ${
                               pu.payment_status === 'Paid'
-                                ? 'text-emerald-700'
+                                ? 'text-emerald-700 bg-emerald-50'
                                 : pu.payment_status === 'Partial'
-                                ? 'text-amber-700'
-                                : 'text-red-700'
+                                ? 'text-amber-700 bg-amber-50'
+                                : 'text-red-700 bg-red-50'
                             }`}
                           >
                             {pu.payment_status}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm font-semibold text-slate-900 break-words">{pu.item_description}</p>
+                        <p className="mt-1 text-sm font-semibold text-[#071E3D] break-words">{pu.item_description}</p>
                         <p className="text-xs text-slate-600 mt-0.5">
                           Supplier: <strong className="text-slate-800">{pu.supplier_name}</strong> · {pu.quantity}{' '}
                           {pu.unit_label}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+                        <p className="font-mono text-sm font-bold text-[#071E3D] tabular-nums">
                           {formatUsd(pu.usd_amount ?? pu.total_amount)}
                         </p>
                         {pu.sh_amount !== null && pu.sh_amount !== undefined && (
@@ -438,7 +438,7 @@ export function PurchasesPage() {
                         <button
                           type="button"
                           onClick={() => openEditPurchase(pu)}
-                          className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                          className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                           title="Edit Purchase"
                         >
                           <Pencil className="w-4 h-4" />
@@ -446,7 +446,7 @@ export function PurchasesPage() {
                         <button
                           type="button"
                           onClick={() => setDeletePurchase(pu)}
-                          className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                          className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                           title="Delete Purchase"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -462,7 +462,7 @@ export function PurchasesPage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                     <th className="py-3 px-4">Date</th>
                     <th className="py-3 px-4">Supplier</th>
                     <th className="py-3 px-4">Project</th>
@@ -476,7 +476,7 @@ export function PurchasesPage() {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="divide-y divide-slate-100 text-sm">
                   {loading ? (
                     <tr>
                       <td colSpan={11} className="py-6 px-4 text-center text-slate-400">
@@ -491,16 +491,16 @@ export function PurchasesPage() {
                     </tr>
                   ) : (
                     purchases.map((pu) => (
-                      <tr key={pu.id} className="hover:bg-slate-50 transition-colors">
+                      <tr key={pu.id} className="hover:bg-[#F8FAFD] transition-colors">
                         <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                           {formatDisplayDate(pu.purchase_date)}
                         </td>
-                        <td className="py-3 px-4 font-medium text-slate-900">{pu.supplier_name}</td>
+                        <td className="py-3 px-4 font-medium text-[#071E3D]">{pu.supplier_name}</td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <span className="font-mono font-semibold text-[#0F2342]">{pu.project_code}</span>
+                          <span className="font-mono font-semibold text-[#0B4A99]">{pu.project_code}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <p className="text-slate-900">{pu.item_description}</p>
+                          <p className="text-[#071E3D]">{pu.item_description}</p>
                           <p className="text-xs font-mono text-slate-500">
                             {pu.currency === 'SH.'
                               ? `Unit: ${formatShilling(pu.original_unit_price ?? 0)}`
@@ -517,21 +517,21 @@ export function PurchasesPage() {
                         <td className="py-3 px-4 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
                           {pu.sh_amount !== null && pu.sh_amount !== undefined ? formatShilling(pu.sh_amount) : '—'}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#071E3D] tabular-nums whitespace-nowrap">
                           {formatUsd(pu.usd_amount ?? pu.total_amount)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-rose-700 tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono text-rose-600 tabular-nums whitespace-nowrap">
                           {formatUsd(pu.effective_consumed_amount ?? pu.total_amount)}
                         </td>
-                        <td className="py-3 px-4 text-xs font-medium whitespace-nowrap">
+                        <td className="py-3 px-4 text-xs font-semibold whitespace-nowrap">
                           <span
-                            className={
+                            className={`px-2 py-0.5 rounded-full ${
                               pu.payment_status === 'Paid'
-                                ? 'text-emerald-700'
+                                ? 'text-emerald-700 bg-emerald-50'
                                 : pu.payment_status === 'Partial'
-                                ? 'text-amber-700'
-                                : 'text-red-700'
-                            }
+                                ? 'text-amber-700 bg-amber-50'
+                                : 'text-red-700 bg-red-50'
+                            }`}
                           >
                             {pu.payment_status}
                           </span>
@@ -541,7 +541,7 @@ export function PurchasesPage() {
                             <button
                               type="button"
                               onClick={() => openEditPurchase(pu)}
-                              className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                              className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                               title="Edit Purchase"
                             >
                               <Pencil className="w-4 h-4" />
@@ -549,7 +549,7 @@ export function PurchasesPage() {
                             <button
                               type="button"
                               onClick={() => setDeletePurchase(pu)}
-                              className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                              className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                               title="Delete Purchase"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -565,9 +565,9 @@ export function PurchasesPage() {
           </div>
         </>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="app-card overflow-hidden">
           {/* Mobile Suppliers Cards */}
-          <div className="md:hidden divide-y divide-slate-200">
+          <div className="md:hidden divide-y divide-slate-100">
             {suppliers.length === 0 ? (
               <div className="py-10 px-4 text-center text-sm text-slate-500">No suppliers registered yet.</div>
             ) : (
@@ -575,7 +575,7 @@ export function PurchasesPage() {
                 <div key={s.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900">{s.name}</p>
+                      <p className="text-sm font-semibold text-[#071E3D]">{s.name}</p>
                       <p className="text-xs text-slate-600">{s.contact_person || 'No contact person'}</p>
                       {(s.phone || s.email) && (
                         <p className="text-xs text-slate-500 mt-0.5 break-all">
@@ -585,7 +585,7 @@ export function PurchasesPage() {
                       {s.address && <p className="text-xs text-slate-500 mt-0.5">{s.address}</p>}
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+                      <p className="font-mono text-sm font-bold text-[#071E3D] tabular-nums">
                         {formatCurrency(s.total_purchased ?? 0, symbol)}
                       </p>
                       <p className="text-[11px] font-mono text-slate-500">{s.purchase_count ?? 0} order(s)</p>
@@ -595,14 +595,14 @@ export function PurchasesPage() {
                     <button
                       type="button"
                       onClick={() => openEditSupplier(s)}
-                      className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                      className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteSupplier(s)}
-                      className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                      className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -615,7 +615,7 @@ export function PurchasesPage() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                   <th className="py-3 px-4">Supplier Name</th>
                   <th className="py-3 px-4">Contact Person</th>
                   <th className="py-3 px-4">Phone &amp; Email</th>
@@ -625,7 +625,7 @@ export function PurchasesPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {suppliers.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-10 text-center text-slate-500">
@@ -634,8 +634,8 @@ export function PurchasesPage() {
                   </tr>
                 ) : (
                   suppliers.map((s) => (
-                    <tr key={s.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-semibold text-slate-900">{s.name}</td>
+                    <tr key={s.id} className="hover:bg-[#F8FAFD] transition-colors">
+                      <td className="py-3 px-4 font-semibold text-[#071E3D]">{s.name}</td>
                       <td className="py-3 px-4 text-slate-700">{s.contact_person || '—'}</td>
                       <td className="py-3 px-4 text-xs text-slate-600">
                         <div>{s.phone || '—'}</div>
@@ -643,7 +643,7 @@ export function PurchasesPage() {
                       </td>
                       <td className="py-3 px-4 text-slate-600">{s.address || '—'}</td>
                       <td className="py-3 px-4 text-right font-mono tabular-nums">{s.purchase_count ?? 0}</td>
-                      <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-[#071E3D] tabular-nums">
                         {formatCurrency(s.total_purchased ?? 0, symbol)}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -651,14 +651,14 @@ export function PurchasesPage() {
                           <button
                             type="button"
                             onClick={() => openEditSupplier(s)}
-                            className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                            className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteSupplier(s)}
-                            className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                            className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -675,17 +675,17 @@ export function PurchasesPage() {
 
       {/* Purchase Modal */}
       {purchaseModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#041D3D]/55 backdrop-blur-[1px] overflow-y-auto overscroll-contain p-3 sm:p-4">
           <div className="min-h-full flex items-end sm:items-center justify-center">
-            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
-              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-                <h3 className="text-base font-semibold text-slate-900">
+            <div className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-2xl shadow-[0_24px_50px_rgba(4,29,61,0.22)] flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 className="text-base font-bold text-[#071E3D]">
                   {editingPurchase ? 'Edit Purchase Order' : 'Record New Purchase'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setPurchaseModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1"
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -701,7 +701,7 @@ export function PurchasesPage() {
                         required
                         value={pForm.purchase_date}
                         onChange={(e) => setPForm({ ...pForm, purchase_date: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -710,7 +710,7 @@ export function PurchasesPage() {
                         required
                         value={pForm.supplier_id}
                         onChange={(e) => setPForm({ ...pForm, supplier_id: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         {suppliers.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -725,7 +725,7 @@ export function PurchasesPage() {
                         required
                         value={pForm.project_id}
                         onChange={(e) => setPForm({ ...pForm, project_id: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         {projects.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -744,7 +744,7 @@ export function PurchasesPage() {
                       value={pForm.item_description}
                       onChange={(e) => setPForm({ ...pForm, item_description: e.target.value })}
                       placeholder="e.g., Cement"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                     />
                   </div>
 
@@ -754,7 +754,7 @@ export function PurchasesPage() {
                       <select
                         value={pForm.currency}
                         onChange={(e) => setPForm({ ...pForm, currency: e.target.value as TransactionCurrency })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         <option value="USD">USD ($) — US Dollar</option>
                         <option value="SH.">SH. — Somaliland Shilling</option>
@@ -771,7 +771,7 @@ export function PurchasesPage() {
                         step="0.01"
                         value={pForm.unit_price}
                         onChange={(e) => setPForm({ ...pForm, unit_price: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
@@ -786,7 +786,7 @@ export function PurchasesPage() {
                         step="0.01"
                         value={pForm.quantity}
                         onChange={(e) => setPForm({ ...pForm, quantity: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -796,14 +796,14 @@ export function PurchasesPage() {
                         value={pForm.unit_label}
                         onChange={(e) => setPForm({ ...pForm, unit_label: e.target.value })}
                         placeholder="Bags / Tons"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Total ({pForm.currency === 'SH.' ? 'SH.' : 'USD'})
                       </label>
-                      <div className="px-3 py-2 text-sm font-mono font-bold text-[#0F2342] bg-slate-50 border border-slate-200 rounded-md tabular-nums">
+                      <div className="px-3 py-2 text-sm font-mono font-bold text-[#0B4A99] bg-[#F5F8FC] border border-slate-200/80 rounded-xl tabular-nums">
                         {pForm.currency === 'SH.'
                           ? formatShilling(Number.isFinite(computedTotal) ? computedTotal : 0)
                           : formatUsd(Number.isFinite(computedTotal) ? computedTotal : 0)}
@@ -811,17 +811,17 @@ export function PurchasesPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">Total (USD Base)</label>
-                      <div className="px-3 py-2 text-sm font-mono font-bold text-emerald-700 bg-emerald-50/50 border border-slate-200 rounded-md tabular-nums">
+                      <div className="px-3 py-2 text-sm font-mono font-bold text-emerald-700 bg-emerald-50/50 border border-emerald-200/70 rounded-xl tabular-nums">
                         {formatUsd(computedUsdTotal)}
                       </div>
                     </div>
                   </div>
 
                   {pForm.currency === 'SH.' && (
-                    <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-700 font-mono">
+                    <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 font-mono">
                       Rate: 1 USD = {exchangeRate.toLocaleString('en-US')} SH. ·{' '}
                       {formatShilling(Number.isFinite(computedTotal) ? computedTotal : 0)} ÷ {exchangeRate.toLocaleString('en-US')} ={' '}
-                      <strong className="text-[#0F2342]">{formatUsd(computedUsdTotal)}</strong>
+                      <strong className="text-[#0B4A99]">{formatUsd(computedUsdTotal)}</strong>
                     </div>
                   )}
 
@@ -833,7 +833,7 @@ export function PurchasesPage() {
                         onChange={(e) =>
                           setPForm({ ...pForm, payment_status: e.target.value as 'Paid' | 'Pending' | 'Partial' })
                         }
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         {PAYMENT_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -847,7 +847,7 @@ export function PurchasesPage() {
                       <select
                         value={pForm.payment_method}
                         onChange={(e) => setPForm({ ...pForm, payment_method: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         {PAYMENT_METHODS.map((m) => (
                           <option key={m} value={m}>
@@ -863,7 +863,7 @@ export function PurchasesPage() {
                         value={pForm.invoice_number}
                         onChange={(e) => setPForm({ ...pForm, invoice_number: e.target.value })}
                         placeholder="INV-2026-030"
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
@@ -881,7 +881,7 @@ export function PurchasesPage() {
                         value={pForm.consumed_amount}
                         onChange={(e) => setPForm({ ...pForm, consumed_amount: e.target.value })}
                         placeholder={`Full (${formatUsd(computedUsdTotal)}) if blank`}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                       <p className="text-[11px] text-slate-500 mt-1">
                         Leave blank if 100% consumed on site. Set lower/0 for unused stock.
@@ -893,24 +893,24 @@ export function PurchasesPage() {
                         rows={2}
                         value={pForm.notes}
                         onChange={(e) => setPForm({ ...pForm, notes: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-[#F5F8FC] flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setPurchaseModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingPurchase}
-                    className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                    className="px-5 py-2 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
                   >
                     {savingPurchase ? 'Saving...' : editingPurchase ? 'Update Purchase' : 'Save Purchase'}
                   </button>
@@ -923,17 +923,17 @@ export function PurchasesPage() {
 
       {/* Supplier Modal */}
       {supplierModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#041D3D]/55 backdrop-blur-[1px] overflow-y-auto overscroll-contain p-3 sm:p-4">
           <div className="min-h-full flex items-end sm:items-center justify-center">
-            <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
-              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-                <h3 className="text-base font-semibold text-slate-900">
+            <div className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl shadow-[0_24px_50px_rgba(4,29,61,0.22)] flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 className="text-base font-bold text-[#071E3D]">
                   {editingSupplier ? 'Edit Supplier' : 'Add New Supplier'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setSupplierModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1"
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -949,7 +949,7 @@ export function PurchasesPage() {
                       value={sForm.name}
                       onChange={(e) => setSForm({ ...sForm, name: e.target.value })}
                       placeholder="ABC Building Materials"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -959,7 +959,7 @@ export function PurchasesPage() {
                         type="text"
                         value={sForm.contact_person}
                         onChange={(e) => setSForm({ ...sForm, contact_person: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -968,7 +968,7 @@ export function PurchasesPage() {
                         type="text"
                         value={sForm.phone}
                         onChange={(e) => setSForm({ ...sForm, phone: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
@@ -979,7 +979,7 @@ export function PurchasesPage() {
                         type="email"
                         value={sForm.email}
                         onChange={(e) => setSForm({ ...sForm, email: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -988,23 +988,23 @@ export function PurchasesPage() {
                         type="text"
                         value={sForm.address}
                         onChange={(e) => setSForm({ ...sForm, address: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
                 </div>
-                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-[#F5F8FC] flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setSupplierModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingSupplier}
-                    className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                    className="px-5 py-2 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
                   >
                     {savingSupplier ? 'Saving...' : 'Save Supplier'}
                   </button>

@@ -1095,8 +1095,8 @@ export function ReportsPage() {
       {/* Controls Header */}
       <div className="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-4">
         <div className="hidden lg:block">
-          <h2 className="text-xl font-bold text-slate-900">Financial Reports</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-xl font-bold text-[#071E3D]">Financial Reports</h2>
+          <p className="text-sm text-slate-500">
             Customize columns, choose currency display and A4 paper layout, then print or download as PDF.
           </p>
         </div>
@@ -1105,7 +1105,7 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-10 text-xs sm:text-sm font-medium text-[#334155] bg-white border border-[#CBD5E1] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
             <Printer className="w-4 h-4 shrink-0" />
             <span className="truncate">
@@ -1117,7 +1117,7 @@ export function ReportsPage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={exporting || loading}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 whitespace-nowrap cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>{exporting ? 'Generating...' : 'Download PDF'}</span>
@@ -1126,9 +1126,9 @@ export function ReportsPage() {
       </div>
 
       {/* Report Type Selector, Filters, Paper Layout & Customize Report Columns */}
-      <div className="no-print bg-white border border-[#E2E8F0] rounded-xl lg:rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 shadow-xs">
+      <div className="no-print app-card p-3 sm:p-4 space-y-3 sm:space-y-4">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-full xl:w-fit overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl w-full xl:w-fit overflow-x-auto">
             {[
               { id: 'project-financial', label: 'A. Project Financial' },
               { id: 'daily-expenses', label: 'B. Daily Expenses' },
@@ -1140,8 +1140,8 @@ export function ReportsPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setReportType(item.id as ReportType)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  reportType === item.id ? 'bg-white text-[#0F2342] shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  reportType === item.id ? 'bg-white text-[#0B4A99] shadow-sm font-semibold' : 'text-slate-600 font-medium hover:text-[#071E3D]'
                 }`}
               >
                 {item.label}
@@ -1153,12 +1153,12 @@ export function ReportsPage() {
             {/* Paper Orientation Selector */}
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-slate-600">Paper Layout:</span>
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
+              <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl">
                 <button
                   type="button"
                   onClick={() => setOrientation('portrait')}
-                  className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                    orientation === 'portrait' ? 'bg-[#0F2342] text-white' : 'text-slate-600 hover:text-slate-900'
+                  className={`px-2.5 py-1 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    orientation === 'portrait' ? 'app-nav-active text-white font-semibold' : 'text-slate-600 font-medium hover:text-[#071E3D]'
                   }`}
                 >
                   Portrait (Vertical)
@@ -1166,8 +1166,8 @@ export function ReportsPage() {
                 <button
                   type="button"
                   onClick={() => setOrientation('landscape')}
-                  className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                    orientation === 'landscape' ? 'bg-[#0F2342] text-white' : 'text-slate-600 hover:text-slate-900'
+                  className={`px-2.5 py-1 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    orientation === 'landscape' ? 'app-nav-active text-white font-semibold' : 'text-slate-600 font-medium hover:text-[#071E3D]'
                   }`}
                 >
                   Landscape (Horizontal)
@@ -1182,7 +1182,7 @@ export function ReportsPage() {
                 <select
                   value={currencyMode}
                   onChange={(e) => handleCurrencyModeChange(e.target.value as CurrencyDisplayMode)}
-                  className="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-md bg-white text-slate-800"
+                  className="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 >
                   <option value="both">Both (SH. &amp; USD)</option>
                   <option value="usd">US Dollar (USD)</option>
@@ -1201,7 +1201,7 @@ export function ReportsPage() {
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -1216,7 +1216,7 @@ export function ReportsPage() {
                 type="date"
                 value={projFrom}
                 onChange={(e) => setProjFrom(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1225,7 +1225,7 @@ export function ReportsPage() {
                 type="date"
                 value={projTo}
                 onChange={(e) => setProjTo(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
           </div>
@@ -1239,7 +1239,7 @@ export function ReportsPage() {
                 type="date"
                 value={dailyFrom}
                 onChange={(e) => setDailyFrom(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1248,7 +1248,7 @@ export function ReportsPage() {
                 type="date"
                 value={dailyTo}
                 onChange={(e) => setDailyTo(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1256,7 +1256,7 @@ export function ReportsPage() {
               <select
                 value={dailyProjectId}
                 onChange={(e) => setDailyProjectId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               >
                 <option value="all">All Projects</option>
                 {projects.map((p) => (
@@ -1277,7 +1277,7 @@ export function ReportsPage() {
                 type="date"
                 value={purchaseFrom}
                 onChange={(e) => setPurchaseFrom(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1286,7 +1286,7 @@ export function ReportsPage() {
                 type="date"
                 value={purchaseTo}
                 onChange={(e) => setPurchaseTo(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1294,7 +1294,7 @@ export function ReportsPage() {
               <select
                 value={purchaseSupplierId}
                 onChange={(e) => setPurchaseSupplierId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               >
                 <option value="all">All Suppliers</option>
                 {suppliers.map((s) => (
@@ -1309,7 +1309,7 @@ export function ReportsPage() {
               <select
                 value={purchaseProjectId}
                 onChange={(e) => setPurchaseProjectId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               >
                 <option value="all">All Projects</option>
                 {projects.map((p) => (
@@ -1329,7 +1329,7 @@ export function ReportsPage() {
               <select
                 value={allProjectsStatus}
                 onChange={(e) => setAllProjectsStatus(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               >
                 <option value="All">All Statuses</option>
                 <option value="Active">Active</option>
@@ -1345,7 +1345,7 @@ export function ReportsPage() {
                 type="date"
                 value={allFrom}
                 onChange={(e) => setAllFrom(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1354,7 +1354,7 @@ export function ReportsPage() {
                 type="date"
                 value={allTo}
                 onChange={(e) => setAllTo(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
           </div>
@@ -1367,7 +1367,7 @@ export function ReportsPage() {
               <select
                 value={pnlProjectId}
                 onChange={(e) => setPnlProjectId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               >
                 <option value="all">All Projects (Consolidated P&amp;L)</option>
                 {projects.map((p) => (
@@ -1383,7 +1383,7 @@ export function ReportsPage() {
                 type="date"
                 value={pnlFrom}
                 onChange={(e) => setPnlFrom(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -1392,18 +1392,18 @@ export function ReportsPage() {
                 type="date"
                 value={pnlTo}
                 onChange={(e) => setPnlTo(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
           </div>
         )}
 
         {/* Mobile Collapsible PDF/Print Options Toggle */}
-        <div className="md:hidden pt-2 border-t border-slate-200">
+        <div className="md:hidden pt-2 border-t border-slate-100">
           <button
             type="button"
             onClick={() => setMobileOptionsOpen((prev) => !prev)}
-            className="w-full flex items-center justify-between text-xs font-semibold text-[#0F2342] py-1"
+            className="w-full flex items-center justify-between text-xs font-semibold text-[#0B4A99] py-1"
           >
             <span className="inline-flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -1414,14 +1414,14 @@ export function ReportsPage() {
         </div>
 
         {/* Customize Report Columns & Paper Options */}
-        <div className={`${mobileOptionsOpen ? 'block space-y-3' : 'hidden'} md:block pt-3 border-t border-slate-200`}>
+        <div className={`${mobileOptionsOpen ? 'block space-y-3' : 'hidden'} md:block pt-3 border-t border-slate-100`}>
           <div className="md:hidden flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
+            <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl">
               <button
                 type="button"
                 onClick={() => setOrientation('portrait')}
-                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                  orientation === 'portrait' ? 'bg-[#0F2342] text-white' : 'text-slate-600'
+                className={`px-2.5 py-1 text-xs rounded-lg transition-colors whitespace-nowrap ${
+                  orientation === 'portrait' ? 'app-nav-active text-white font-semibold' : 'text-slate-600 font-medium'
                 }`}
               >
                 Portrait
@@ -1429,8 +1429,8 @@ export function ReportsPage() {
               <button
                 type="button"
                 onClick={() => setOrientation('landscape')}
-                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                  orientation === 'landscape' ? 'bg-[#0F2342] text-white' : 'text-slate-600'
+                className={`px-2.5 py-1 text-xs rounded-lg transition-colors whitespace-nowrap ${
+                  orientation === 'landscape' ? 'app-nav-active text-white font-semibold' : 'text-slate-600 font-medium'
                 }`}
               >
                 Landscape
@@ -1441,7 +1441,7 @@ export function ReportsPage() {
               <select
                 value={currencyMode}
                 onChange={(e) => handleCurrencyModeChange(e.target.value as CurrencyDisplayMode)}
-                className="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-md bg-white text-slate-800"
+                className="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-xl bg-[#F8FAFC] text-slate-800"
               >
                 <option value="both">Both (SH. &amp; USD)</option>
                 <option value="usd">US Dollar (USD)</option>
@@ -1452,8 +1452,8 @@ export function ReportsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F2342]" />
-              <span className="text-xs font-bold text-slate-800">Customize Report Columns</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F8FF4]" />
+              <span className="text-xs font-bold text-[#071E3D]">Customize Report Columns</span>
               <span className="hidden sm:inline text-[11px] text-slate-500">
                 (Unchecked columns are excluded from Print Preview and PDF download)
               </span>
@@ -1461,7 +1461,7 @@ export function ReportsPage() {
             <button
               type="button"
               onClick={selectAllColumns}
-              className="text-xs font-medium text-[#0F2342] hover:underline"
+              className="text-xs font-semibold text-[#0B4A99] hover:underline cursor-pointer"
             >
               Show All Columns
             </button>
@@ -1474,10 +1474,10 @@ export function ReportsPage() {
               return (
                 <label
                   key={col.key}
-                  className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer select-none transition-colors ${
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium cursor-pointer select-none transition-colors ${
                     checked
-                      ? 'bg-[#EBF3FB] border-[#0F2342] text-[#0F2342]'
-                      : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                      ? 'bg-[#EFF6FF] border-[#0F8FF4] text-[#0B4A99]'
+                      : 'bg-[#F8FAFC] border-slate-200 text-slate-500 hover:bg-slate-100'
                   } ${isOnlyLeft ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
                   <input
@@ -1485,7 +1485,7 @@ export function ReportsPage() {
                     checked={checked}
                     disabled={isOnlyLeft}
                     onChange={() => toggleColumn(col.key)}
-                    className="rounded border-slate-300 text-[#0F2342] focus:ring-[#0F2342]"
+                    className="rounded border-slate-300 text-[#0B4A99] focus:ring-[#0F8FF4]"
                   />
                   <span>{col.label}</span>
                 </label>

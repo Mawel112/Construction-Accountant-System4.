@@ -34,18 +34,18 @@ class AppErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 shadow-sm text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-red-50 text-red-700 flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center bg-[#F3F6FA] p-4">
+          <div className="w-full max-w-md app-card p-7 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-2xl app-icon-rose text-white flex items-center justify-center">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900">Unable to load page</h2>
+            <h2 className="text-lg font-bold text-[#071E3D]">Unable to load page</h2>
             <p className="text-sm text-slate-600">{this.state.message}</p>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 text-sm font-semibold text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md"
+                className="px-4 py-2 text-sm font-semibold text-white app-btn-gradient rounded-xl cursor-pointer"
               >
                 Reload
               </button>
@@ -55,7 +55,7 @@ class AppErrorBoundary extends React.Component<
                   localStorage.removeItem(TOKEN_STORAGE_KEY);
                   window.location.href = '/login';
                 }}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md"
+                className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
               >
                 Return to Login
               </button>
@@ -79,7 +79,7 @@ function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-600">
+      <div className="min-h-screen flex items-center justify-center bg-[#F3F6FA] text-sm font-medium text-slate-500">
         Loading workspace...
       </div>
     );
@@ -92,17 +92,17 @@ function ProtectedRoute({
   if (permission && !hasPermission(permission)) {
     return (
       <Layout>
-        <div className="bg-white border border-slate-200 rounded-lg p-8 max-w-lg mx-auto mt-10 text-center">
-          <div className="w-12 h-12 mx-auto rounded-full bg-red-50 text-red-700 flex items-center justify-center mb-4">
+        <div className="app-card p-8 max-w-lg mx-auto mt-10 text-center">
+          <div className="w-12 h-12 mx-auto rounded-2xl app-icon-rose text-white flex items-center justify-center mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Access Restricted</h2>
+          <h2 className="text-lg font-bold text-[#071E3D]">Access Restricted</h2>
           <p className="mt-2 text-sm text-slate-600">
             Your account does not have permission to access this module. Contact your Administrator if you require access.
           </p>
           <Link
             to="/"
-            className="mt-5 inline-block px-4 py-2 text-sm font-medium text-white bg-[#0F2342] rounded-md hover:bg-[#17335e]"
+            className="mt-5 inline-block px-5 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl"
           >
             Return to Dashboard
           </Link>

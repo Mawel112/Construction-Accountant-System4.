@@ -347,6 +347,10 @@ function buildProjectFinancials(project: ProjectRow, dateFilter?: DateFilter) {
   const grossProfit = hasFinancialData ? roundMoney(contractAmount - directProjectCosts) : 0;
   const netProfit = hasFinancialData ? roundMoney(contractAmount - totalProjectCost) : 0;
 
+  const documentCount = (
+    db.prepare('SELECT COUNT(*) as c FROM project_documents WHERE project_id = ?').get(project.id) as { c: number }
+  ).c;
+
   return {
     ...project,
     is_approved_contract: isApprovedContract,
@@ -360,6 +364,7 @@ function buildProjectFinancials(project: ProjectRow, dateFilter?: DateFilter) {
     total_purchases: totalPurchases,
     materials_consumed: materialsConsumed,
     purchase_count: purchaseRows.length,
+    document_count: documentCount,
     direct_project_costs: directProjectCosts,
     actual_project_costs: actualProjectCosts,
     total_project_cost: totalProjectCost,
@@ -935,11 +940,24 @@ apiRouter.get('/projects/:id', authenticate, requirePermission('projects'), (req
     )
     .all(projectId) as Array<{ currency?: string; original_amount?: number | null; amount: number }>;
 
+  const documents = db
+    .prepare(
+      `SELECT d.id, d.project_id, d.title, d.category, d.reference_number, d.notes,
+              d.file_name, d.mime_type, d.file_size, d.uploaded_by, d.created_at,
+              u.full_name as uploaded_by_name
+       FROM project_documents d
+       LEFT JOIN users u ON u.id = d.uploaded_by
+       WHERE d.project_id = ?
+       ORDER BY d.created_at DESC, d.id DESC`
+    )
+    .all(projectId);
+
   res.json({
     project: buildProjectFinancials(project),
     expenses: expenses.map(decorateExpenseRow),
     purchases: purchases.map(decoratePurchaseRow),
     revenues: revenues.map(decorateRevenueRow),
+    documents,
   });
 });
 
@@ -1180,6 +1198,314 @@ apiRouter.delete('/projects/:id/revenues/:revId', authenticate, requirePermissio
     entityType: 'project',
     entityId: projectId,
     summary: `Deleted revenue entry $${existing.amount.toFixed(2)} on ${existing.project_code} (${existing.description})`,
+    details: existing,
+  });
+
+  res.json({ success: true });
+});
+
+// Project Documents & Photos CRUD (stored securely in SQLite for consistent backups & serverless support)
+const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024; // 8 MB
+const VALID_DOC_CATEGORIES = new Set([
+  'Notary Agreement',
+  'Contract',
+  'Photo',
+  'Permit / License',
+  'BOQ / Drawing',
+  'Invoice / Receipt',
+  'Other',
+]);
+const ALLOWED_DOC_MIME_MAP = new Map<string, string[]>([
+  ['image/jpeg', ['.jpg', '.jpeg']],
+  ['image/png', ['.png']],
+  ['image/webp', ['.webp']],
+  ['image/gif', ['.gif']],
+  ['application/pdf', ['.pdf']],
+  ['application/msword', ['.doc']],
+  ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', ['.docx']],
+  ['application/vnd.ms-excel', ['.xls']],
+  ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ['.xlsx']],
+  ['text/plain', ['.txt']],
+]);
+const INLINE_SAFE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+]);
+
+function normalizeDocCategory(raw: unknown): string {
+  const clean = String(raw ?? '').trim();
+  return VALID_DOC_CATEGORIES.has(clean) ? clean : 'Other';
+}
+
+function sanitizeDocFileName(rawName: unknown): string {
+  const base = String(rawName ?? 'document')
+    .replace(/[\r\n\t\0]/g, '')
+    .replace(/[\\/]+/g, '_')
+    .replace(/[^\w.\- ()]/g, '_')
+    .trim();
+  if (!base || base === '.' || base === '..') return 'document';
+  return base.slice(0, 140);
+}
+
+function resolveAllowedMimeType(rawMime: unknown, fileName: string): string | null {
+  const mime = String(rawMime ?? '').trim().toLowerCase();
+  if (mime && ALLOWED_DOC_MIME_MAP.has(mime)) {
+    return mime;
+  }
+  const ext = path.extname(fileName).toLowerCase();
+  if (!ext) return null;
+  for (const [allowedMime, exts] of ALLOWED_DOC_MIME_MAP.entries()) {
+    if (exts.includes(ext)) return allowedMime;
+  }
+  return null;
+}
+
+function verifyDocumentMagicBytes(buffer: Buffer, mimeType: string): boolean {
+  if (buffer.length === 0) return false;
+  if (mimeType === 'image/jpeg') {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (mimeType === 'image/png') {
+    return (
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47 &&
+      buffer[4] === 0x0d &&
+      buffer[5] === 0x0a &&
+      buffer[6] === 0x1a &&
+      buffer[7] === 0x0a
+    );
+  }
+  if (mimeType === 'image/gif') {
+    const header = buffer.subarray(0, 6).toString('ascii');
+    return header === 'GIF87a' || header === 'GIF89a';
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  if (mimeType === 'application/pdf') {
+    return buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+  }
+  return true;
+}
+
+apiRouter.get('/projects/:id/documents', authenticate, requirePermission('projects'), (req: AuthenticatedRequest, res: Response) => {
+  const projectId = Number(req.params.id);
+  if (!Number.isFinite(projectId)) {
+    res.status(400).json({ error: 'Invalid project ID.' });
+    return;
+  }
+  if (!isProjectAllowed(req.user!, projectId)) {
+    res.status(403).json({ error: 'Access denied for this project.' });
+    return;
+  }
+
+  const rows = db
+    .prepare(
+      `SELECT d.id, d.project_id, d.title, d.category, d.reference_number, d.notes,
+              d.file_name, d.mime_type, d.file_size, d.uploaded_by, d.created_at,
+              u.full_name as uploaded_by_name
+       FROM project_documents d
+       LEFT JOIN users u ON u.id = d.uploaded_by
+       WHERE d.project_id = ?
+       ORDER BY d.created_at DESC, d.id DESC`
+    )
+    .all(projectId);
+
+  res.json(rows);
+});
+
+apiRouter.post('/projects/:id/documents', authenticate, requirePermission('projects'), (req: AuthenticatedRequest, res: Response) => {
+  const projectId = Number(req.params.id);
+  if (!Number.isFinite(projectId)) {
+    res.status(400).json({ error: 'Invalid project ID.' });
+    return;
+  }
+  if (!isProjectAllowed(req.user!, projectId)) {
+    res.status(403).json({ error: 'Access denied for this project.' });
+    return;
+  }
+
+  const project = db
+    .prepare('SELECT id, project_code, project_name FROM projects WHERE id = ?')
+    .get(projectId) as { id: number; project_code: string; project_name: string } | undefined;
+  if (!project) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+
+  const body = req.body as {
+    title?: string;
+    category?: string;
+    reference_number?: string;
+    notes?: string;
+    file_name?: string;
+    mime_type?: string;
+    file_data_base64?: string;
+  };
+
+  const safeFileName = sanitizeDocFileName(body.file_name);
+  const rawBase64Input = String(body.file_data_base64 ?? '').trim();
+  if (!rawBase64Input) {
+    res.status(400).json({ error: 'Document file content is required.' });
+    return;
+  }
+
+  let dataUrlMime: string | null = null;
+  let pureBase64 = rawBase64Input;
+  const dataUrlMatch = rawBase64Input.match(/^data:([^;]+);base64,(.+)$/s);
+  if (dataUrlMatch) {
+    dataUrlMime = dataUrlMatch[1].trim().toLowerCase();
+    pureBase64 = dataUrlMatch[2];
+  }
+
+  const resolvedMime = resolveAllowedMimeType(body.mime_type || dataUrlMime, safeFileName);
+  if (!resolvedMime) {
+    res.status(400).json({
+      error: 'Unsupported file type. Allowed formats: PDF, JPG, PNG, WEBP, GIF, Word (.doc/.docx), Excel (.xls/.xlsx), and TXT.',
+    });
+    return;
+  }
+
+  const fileBuffer = Buffer.from(pureBase64, 'base64');
+  if (fileBuffer.length === 0) {
+    res.status(400).json({ error: 'Uploaded file is empty or corrupted.' });
+    return;
+  }
+  if (fileBuffer.length > MAX_DOCUMENT_BYTES) {
+    res.status(413).json({ error: 'File exceeds the 8 MB maximum size limit.' });
+    return;
+  }
+  if (!verifyDocumentMagicBytes(fileBuffer, resolvedMime)) {
+    res.status(400).json({ error: 'File content does not match the declared file format.' });
+    return;
+  }
+
+  const defaultTitle = path.basename(safeFileName, path.extname(safeFileName)).trim() || safeFileName;
+  const title = (String(body.title ?? '').trim() || defaultTitle).slice(0, 140);
+  const category = normalizeDocCategory(body.category);
+  const referenceNumber = String(body.reference_number ?? '').trim().slice(0, 80);
+  const notes = String(body.notes ?? '').trim().slice(0, 500);
+
+  const result = db
+    .prepare(
+      `INSERT INTO project_documents (
+        project_id, title, category, reference_number, notes,
+        file_name, mime_type, file_size, file_data, uploaded_by
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      projectId,
+      title,
+      category,
+      referenceNumber,
+      notes,
+      safeFileName,
+      resolvedMime,
+      fileBuffer.length,
+      fileBuffer,
+      req.user!.id
+    );
+
+  const created = db
+    .prepare(
+      `SELECT d.id, d.project_id, d.title, d.category, d.reference_number, d.notes,
+              d.file_name, d.mime_type, d.file_size, d.uploaded_by, d.created_at,
+              u.full_name as uploaded_by_name
+       FROM project_documents d
+       LEFT JOIN users u ON u.id = d.uploaded_by
+       WHERE d.id = ?`
+    )
+    .get(Number(result.lastInsertRowid));
+
+  recordAuditLog({
+    user: req.user,
+    action: 'CREATE',
+    entityType: 'project',
+    entityId: projectId,
+    summary: `Uploaded ${category} document "${title}" (${safeFileName}) for ${project.project_code}`,
+    details: { document_id: Number(result.lastInsertRowid), category, file_name: safeFileName, file_size: fileBuffer.length },
+  });
+
+  res.status(201).json(created);
+});
+
+apiRouter.get('/projects/:id/documents/:docId/file', authenticate, requirePermission('projects'), (req: AuthenticatedRequest, res: Response) => {
+  const projectId = Number(req.params.id);
+  const docId = Number(req.params.docId);
+  if (!Number.isFinite(projectId) || !Number.isFinite(docId)) {
+    res.status(400).json({ error: 'Invalid project or document ID.' });
+    return;
+  }
+  if (!isProjectAllowed(req.user!, projectId)) {
+    res.status(403).json({ error: 'Access denied for this project.' });
+    return;
+  }
+
+  const doc = db
+    .prepare('SELECT file_name, mime_type, file_size, file_data FROM project_documents WHERE id = ? AND project_id = ?')
+    .get(docId, projectId) as { file_name: string; mime_type: string; file_size: number; file_data: Buffer } | undefined;
+
+  if (!doc) {
+    res.status(404).json({ error: 'Document not found.' });
+    return;
+  }
+
+  const forceDownload = req.query.download === '1';
+  const safeName = sanitizeDocFileName(doc.file_name);
+  const disposition = !forceDownload && INLINE_SAFE_MIME_TYPES.has(doc.mime_type) ? 'inline' : 'attachment';
+
+  res.setHeader('Content-Type', doc.mime_type);
+  res.setHeader('Content-Length', String(doc.file_size));
+  res.setHeader('Content-Disposition', `${disposition}; filename="${safeName}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (doc.mime_type !== 'application/pdf') {
+    res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+  }
+  res.send(doc.file_data);
+});
+
+apiRouter.delete('/projects/:id/documents/:docId', authenticate, requireAdmin, (req: AuthenticatedRequest, res: Response) => {
+  const projectId = Number(req.params.id);
+  const docId = Number(req.params.docId);
+  if (!Number.isFinite(projectId) || !Number.isFinite(docId)) {
+    res.status(400).json({ error: 'Invalid project or document ID.' });
+    return;
+  }
+
+  const existing = db
+    .prepare(
+      `SELECT d.id, d.project_id, d.title, d.category, d.file_name, p.project_code
+       FROM project_documents d
+       JOIN projects p ON p.id = d.project_id
+       WHERE d.id = ? AND d.project_id = ?`
+    )
+    .get(docId, projectId) as
+    | { id: number; project_id: number; title: string; category: string; file_name: string; project_code: string }
+    | undefined;
+
+  if (!existing) {
+    res.status(404).json({ error: 'Document not found.' });
+    return;
+  }
+
+  db.prepare('DELETE FROM project_documents WHERE id = ? AND project_id = ?').run(docId, projectId);
+
+  recordAuditLog({
+    user: req.user,
+    action: 'DELETE',
+    entityType: 'project',
+    entityId: projectId,
+    summary: `Deleted ${existing.category} document "${existing.title}" (${existing.file_name}) from ${existing.project_code}`,
     details: existing,
   });
 

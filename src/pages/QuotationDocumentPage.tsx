@@ -98,14 +98,14 @@ export function QuotationDocumentPage() {
   }, [projectId, showError]);
 
   if (loading) {
-    return <div className="h-96 bg-white border border-slate-200 rounded-lg animate-pulse" />;
+    return <div className="h-96 app-card animate-pulse" />;
   }
 
   if (!doc) {
     return (
-      <div className="bg-white border border-red-200 rounded-lg p-6">
+      <div className="app-card border border-red-200 p-6">
         <p className="text-sm text-red-700">Quotation document could not be loaded.</p>
-        <Link to="/quotations" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0F2342] hover:underline">
+        <Link to="/quotations" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B4A99] hover:underline">
           <ArrowLeft className="w-4 h-4" /> Back to Quotations
         </Link>
       </div>
@@ -258,7 +258,7 @@ export function QuotationDocumentPage() {
       <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
         <Link
           to="/quotations"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0F2342] hover:underline w-fit py-1"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0B4A99] hover:underline w-fit py-1"
         >
           <ArrowLeft className="w-4 h-4" /> All Project Quotations
         </Link>
@@ -267,7 +267,7 @@ export function QuotationDocumentPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-[#334155] bg-white border border-[#CBD5E1] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Print A4</span>
@@ -276,7 +276,7 @@ export function QuotationDocumentPage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={exporting}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-10 text-xs sm:text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 whitespace-nowrap cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>{exporting ? 'Generating...' : 'Download PDF'}</span>
@@ -285,25 +285,25 @@ export function QuotationDocumentPage() {
       </div>
 
       {/* In-Project Quotation Filter Bar */}
-      <div className="no-print bg-white border border-[#E2E8F0] rounded-xl lg:rounded-lg p-3 sm:p-4 space-y-2.5 shadow-xs">
+      <div className="no-print app-card p-3 sm:p-4 space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
           {/* Specific Item Search (e.g. wastaad, alaab, ref) */}
           <div className="relative flex-1 min-w-0">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search inside project (e.g., wastaad, alaab, ref)..."
               aria-label="Filter transactions inside project"
-              className="w-full h-10 pl-9 pr-9 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="w-full h-10 pl-10 pr-9 text-sm bg-[#F8FAFC] focus:bg-white border border-slate-200 rounded-xl text-[#071E3D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F2342] rounded"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-[#0B4A99] rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -311,14 +311,14 @@ export function QuotationDocumentPage() {
           </div>
 
           {/* Type Filter Pills */}
-          <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-lg shrink-0">
+          <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl shrink-0">
             {(['All', 'Expense', 'Purchase'] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTypeFilter(t)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap flex-1 sm:flex-none ${
-                  typeFilter === t ? 'bg-[#0F2342] text-white shadow-xs' : 'text-[#475569] hover:text-[#0F172A]'
+                className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap flex-1 sm:flex-none cursor-pointer ${
+                  typeFilter === t ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
                 }`}
               >
                 {t === 'All' ? 'All Types' : t === 'Expense' ? 'Expenses' : 'Purchases'}
@@ -334,7 +334,7 @@ export function QuotationDocumentPage() {
               onChange={(e) => setDateFrom(e.target.value)}
               aria-label="Filter from date"
               title="From date"
-              className="h-10 px-2.5 text-xs font-mono bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="h-10 px-2.5 text-xs font-mono bg-[#F8FAFC] focus:bg-white border border-slate-200 rounded-xl text-[#071E3D] focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             />
             <input
               type="date"
@@ -342,32 +342,32 @@ export function QuotationDocumentPage() {
               onChange={(e) => setDateTo(e.target.value)}
               aria-label="Filter to date"
               title="To date"
-              className="h-10 px-2.5 text-xs font-mono bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+              className="h-10 px-2.5 text-xs font-mono bg-[#F8FAFC] focus:bg-white border border-slate-200 rounded-xl text-[#071E3D] focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             />
           </div>
         </div>
 
         {isFiltered && (
-          <div className="bg-[#EBF3FB] border border-[#BFDBFE] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2 text-[#0F2342] min-w-0">
-              <Filter className="w-3.5 h-3.5 shrink-0 text-[#1D4ED8]" />
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-[#0B4A99] min-w-0">
+              <Filter className="w-3.5 h-3.5 shrink-0 text-[#0F8FF4]" />
               <span className="font-semibold">
                 Filter: {activeFilterLabel}
               </span>
-              <span className="text-[#475569]">•</span>
-              <span>
+              <span className="text-slate-400">•</span>
+              <span className="text-slate-700">
                 Showing <strong className="font-mono">{filteredItems.length}</strong> of{' '}
                 <strong className="font-mono">{items.length}</strong>
               </span>
-              <span className="text-[#475569]">•</span>
-              <span>
-                Filtered Total: <strong className="font-mono text-[#0F2342]">{formatUsd(filteredTotal)}</strong>
+              <span className="text-slate-400">•</span>
+              <span className="text-slate-700">
+                Filtered Total: <strong className="font-mono text-[#0B4A99]">{formatUsd(filteredTotal)}</strong>
               </span>
             </div>
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#0F2342] bg-white border border-[#CBD5E1] hover:bg-slate-50 rounded-md transition-colors shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#0B4A99] bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors shrink-0 cursor-pointer"
             >
               <X className="w-3 h-3" />
               <span>Reset</span>

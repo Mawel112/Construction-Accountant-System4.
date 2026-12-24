@@ -322,13 +322,13 @@ export function SettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Users, Permissions &amp; Settings</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-xl font-bold text-[#071E3D]">Users, Permissions &amp; Settings</h2>
+          <p className="text-sm text-slate-500">
             Control staff access permissions, company branding for A4 PDFs, backups, and audit history.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 rounded-md w-fit">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl w-fit">
           {[
             { id: 'users', label: 'Users & Permissions' },
             { id: 'company', label: 'Company & Documents' },
@@ -340,8 +340,8 @@ export function SettingsPage() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id as 'users' | 'company' | 'currency' | 'backup' | 'audit')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                tab === item.id ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                tab === item.id ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
               }`}
             >
               {item.label}
@@ -357,18 +357,18 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewUser}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Create User</span>
             </button>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <div className="app-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                     <th className="py-3 px-4">Full Name</th>
                     <th className="py-3 px-4">Username &amp; Email</th>
                     <th className="py-3 px-4">Role</th>
@@ -377,26 +377,26 @@ export function SettingsPage() {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="divide-y divide-slate-100 text-sm">
                   {users.map((u) => {
                     const enabledModules = PERMISSION_LABELS.filter((p) => u.role === 'admin' || u.permissions[p.key]).map(
                       (p) => p.label.split(' ')[0]
                     );
                     return (
-                      <tr key={u.id} className="hover:bg-slate-50">
-                        <td className="py-3 px-4 font-semibold text-slate-900">{u.full_name}</td>
+                      <tr key={u.id} className="hover:bg-[#F8FAFD] transition-colors">
+                        <td className="py-3 px-4 font-semibold text-[#071E3D]">{u.full_name}</td>
                         <td className="py-3 px-4 text-xs text-slate-600">
-                          <div className="font-mono text-slate-900">@{u.username}</div>
+                          <div className="font-mono text-[#071E3D]">@{u.username}</div>
                           <div>{u.email}</div>
                         </td>
-                        <td className="py-3 px-4 text-xs font-semibold text-[#0F2342]">
+                        <td className="py-3 px-4 text-xs font-semibold text-[#0B4A99]">
                           {u.role === 'admin' ? 'Admin' : 'Accountant'}
                         </td>
                         <td className="py-3 px-4 text-xs text-slate-600 max-w-xs">
                           {u.role === 'admin' ? 'Full System Access' : enabledModules.join(' · ') || 'None'}
                         </td>
-                        <td className="py-3 px-4 text-xs font-medium">
-                          <span className={u.is_active ? 'text-emerald-700' : 'text-red-700'}>
+                        <td className="py-3 px-4 text-xs font-semibold">
+                          <span className={`px-2 py-0.5 rounded-full ${u.is_active ? 'text-emerald-700 bg-emerald-50' : 'text-red-700 bg-red-50'}`}>
                             {u.is_active ? 'Active' : 'Inactive'}
                           </span>
                         </td>
@@ -405,7 +405,7 @@ export function SettingsPage() {
                             <button
                               type="button"
                               onClick={() => openEditUser(u)}
-                              className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                              className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                               title="Edit User & Permissions"
                             >
                               <Pencil className="w-4 h-4" />
@@ -416,7 +416,7 @@ export function SettingsPage() {
                                 setPasswordTarget(u);
                                 setNewPassword('');
                               }}
-                              className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                              className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                               title="Change Password"
                             >
                               <KeyRound className="w-4 h-4" />
@@ -425,7 +425,7 @@ export function SettingsPage() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(u)}
-                                className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                                className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                                 title="Delete User"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -445,15 +445,15 @@ export function SettingsPage() {
 
       {/* TAB 2: COMPANY & DOCUMENT SETTINGS */}
       {tab === 'company' && companyForm && (
-        <form onSubmit={handleSaveCompany} className="bg-white border border-slate-200 rounded-lg p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-200">
+        <form onSubmit={handleSaveCompany} className="app-card p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-100">
             <CompanyLogo src={companyForm.logo_url} className="w-20 h-20 p-1" />
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Company Logo &amp; Branding</h3>
+              <h3 className="text-base font-bold text-[#071E3D]">Company Logo &amp; Branding</h3>
               <p className="text-xs text-slate-500 mt-0.5 mb-3">
                 Automatically applied to the navigation sidebar and all generated A4 PDF Quotations &amp; Reports.
               </p>
-              <label className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload New Logo</span>
                 <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
@@ -469,7 +469,7 @@ export function SettingsPage() {
                 required
                 value={companyForm.company_name}
                 onChange={(e) => setCompanyForm({ ...companyForm, company_name: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -478,7 +478,7 @@ export function SettingsPage() {
                 type="email"
                 value={companyForm.email}
                 onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -487,7 +487,7 @@ export function SettingsPage() {
                 type="text"
                 value={companyForm.phone}
                 onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -496,7 +496,7 @@ export function SettingsPage() {
                 type="text"
                 value={companyForm.address}
                 onChange={(e) => setCompanyForm({ ...companyForm, address: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -505,7 +505,7 @@ export function SettingsPage() {
                 type="text"
                 value={companyForm.currency}
                 onChange={(e) => setCompanyForm({ ...companyForm, currency: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
             <div>
@@ -514,7 +514,7 @@ export function SettingsPage() {
                 type="text"
                 value={companyForm.currency_symbol}
                 onChange={(e) => setCompanyForm({ ...companyForm, currency_symbol: e.target.value })}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
               />
             </div>
           </div>
@@ -525,12 +525,12 @@ export function SettingsPage() {
               rows={2}
               value={companyForm.description}
               onChange={(e) => setCompanyForm({ ...companyForm, description: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+              className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
             />
           </div>
 
-          <div className="pt-4 border-t border-slate-200">
-            <h4 className="text-sm font-semibold text-slate-900 mb-3">A4 Document &amp; Signature Settings</h4>
+          <div className="pt-4 border-t border-slate-100">
+            <h4 className="text-sm font-bold text-[#071E3D] mb-3">A4 Document &amp; Signature Settings</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Quotation Header Title</label>
@@ -538,7 +538,7 @@ export function SettingsPage() {
                   type="text"
                   value={companyForm.quotation_header}
                   onChange={(e) => setCompanyForm({ ...companyForm, quotation_header: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 />
               </div>
               <div>
@@ -547,7 +547,7 @@ export function SettingsPage() {
                   type="text"
                   value={companyForm.report_header}
                   onChange={(e) => setCompanyForm({ ...companyForm, report_header: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 />
               </div>
               <div>
@@ -556,7 +556,7 @@ export function SettingsPage() {
                   type="text"
                   value={companyForm.signature_name}
                   onChange={(e) => setCompanyForm({ ...companyForm, signature_name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 />
               </div>
               <div>
@@ -565,7 +565,7 @@ export function SettingsPage() {
                   type="text"
                   value={companyForm.signature_title}
                   onChange={(e) => setCompanyForm({ ...companyForm, signature_title: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 />
               </div>
               <div className="md:col-span-2">
@@ -574,7 +574,7 @@ export function SettingsPage() {
                   type="text"
                   value={companyForm.footer_text}
                   onChange={(e) => setCompanyForm({ ...companyForm, footer_text: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 />
               </div>
             </div>
@@ -584,7 +584,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={savingCompany}
-              className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+              className="px-5 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
             >
               {savingCompany ? 'Saving Settings...' : 'Save Company Settings'}
             </button>
@@ -595,16 +595,16 @@ export function SettingsPage() {
       {/* TAB 2B: CURRENCY & RATE CONVERTER */}
       {tab === 'currency' && companyForm && (
         <form onSubmit={handleSaveCompany} className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-6">
-            <div className="flex items-start gap-3 pb-4 border-b border-slate-200">
-              <div className="p-2.5 rounded-md bg-slate-100 text-[#0F2342] shrink-0">
-                <ArrowRightLeft className="w-5 h-5" />
+          <div className="app-card p-6 space-y-6">
+            <div className="flex items-start gap-3.5 pb-4 border-b border-slate-100">
+              <div className="w-11 h-11 rounded-2xl app-icon-blue flex items-center justify-center shrink-0">
+                <ArrowRightLeft className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-bold text-[#071E3D]">
                   Unified Currency &amp; Exchange Rate Converter (USD ↔ SH.)
                 </h3>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Configure the Somaliland Shilling (SH.) exchange rate used automatically across Expenses, Purchases, Quotations, and Reports.
                 </p>
               </div>
@@ -618,7 +618,7 @@ export function SettingsPage() {
                     type="text"
                     readOnly
                     value="USD ($) — US Dollar (Used for all grand totals)"
-                    className="w-full px-3 py-2 text-sm bg-slate-50 text-slate-700 border border-slate-200 rounded-md"
+                    className="w-full px-3 py-2 text-sm bg-[#F5F8FC] text-slate-700 border border-slate-200 rounded-xl"
                   />
                 </div>
 
@@ -635,22 +635,22 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setCompanyForm({ ...companyForm, exchange_rate: Number(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 text-base font-mono font-bold text-[#0F2342] border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                    className="w-full px-3 py-2 text-base font-mono font-bold text-[#0B4A99] border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                   />
                   <p className="text-xs text-slate-500 mt-1.5">
                     Conversion formula: <span className="font-mono font-semibold text-slate-700">USD = SH. ÷ Exchange Rate</span>
                   </p>
                 </div>
 
-                <div className="bg-amber-50/70 border border-amber-200 rounded-md p-3 text-xs text-amber-900">
+                <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
                   Saving a new exchange rate automatically updates the converted USD values for all recorded Somaliland Shilling (SH.) transactions across Quotations, Expenses, Purchases, and Reports.
                 </div>
               </div>
 
               {/* Interactive Rate Converter Test Box */}
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 space-y-4">
+              <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-2xl p-5 space-y-4">
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900">Rate Converter Preview</h4>
+                  <h4 className="text-sm font-bold text-[#071E3D]">Rate Converter Preview</h4>
                   <p className="text-xs text-slate-500">Test SH. to USD conversion at the current rate.</p>
                 </div>
 
@@ -662,14 +662,14 @@ export function SettingsPage() {
                     step="any"
                     value={converterShInput}
                     onChange={(e) => setConverterShInput(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]"
+                    className="w-full px-3 py-2 text-sm font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                   />
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-md p-4 space-y-2 text-xs">
+                <div className="bg-white border border-slate-200/80 rounded-xl p-4 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500">Entered SH.</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-mono font-semibold text-[#071E3D] tabular-nums">
                       {formatShilling(Number(converterShInput || 0))}
                     </span>
                   </div>
@@ -679,9 +679,9 @@ export function SettingsPage() {
                       1 USD = {Number(companyForm.exchange_rate || 8500).toLocaleString('en-US')} SH.
                     </span>
                   </div>
-                  <div className="flex justify-between items-center pt-2 border-t border-slate-200">
-                    <span className="font-semibold text-[#0F2342]">Converted USD</span>
-                    <span className="text-base font-mono font-bold text-[#0F2342] tabular-nums">
+                  <div className="flex justify-between items-center pt-2 border-t border-slate-100">
+                    <span className="font-semibold text-[#0B4A99]">Converted USD</span>
+                    <span className="text-base font-mono font-bold text-[#0B4A99] tabular-nums">
                       {formatUsd(
                         convertShToUsd(Number(converterShInput || 0), Number(companyForm.exchange_rate || 8500))
                       )}
@@ -691,11 +691,11 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-200">
+            <div className="flex justify-end pt-2 border-t border-slate-100">
               <button
                 type="submit"
                 disabled={savingCompany}
-                className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                className="px-5 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
               >
                 {savingCompany ? 'Saving Rate & Updating...' : 'Save Exchange Rate'}
               </button>
@@ -707,22 +707,22 @@ export function SettingsPage() {
       {/* TAB 3: BACKUP & RESTORE */}
       {tab === 'backup' && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-md bg-slate-100 text-[#0F2342] shrink-0">
-                  <Database className="w-5 h-5" />
+          <div className="app-card p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl app-icon-navy flex items-center justify-center shrink-0">
+                  <Database className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900">Download Full Data Backup</h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <h3 className="text-base font-bold text-[#071E3D]">Download Full Data Backup</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Save a complete snapshot of all Projects, Expenses, Purchases, Suppliers, Users, Settings, and Audit Logs.
                   </p>
                 </div>
               </div>
               {backupSummary && (
-                <div className="text-xs font-mono text-slate-600 whitespace-nowrap">
-                  Database Size: <strong className="text-slate-900">{(backupSummary.sizeBytes / 1024).toFixed(1)} KB</strong>
+                <div className="text-xs font-mono text-slate-600 whitespace-nowrap bg-[#F5F8FC] px-3 py-1.5 rounded-xl border border-slate-200/80">
+                  Database Size: <strong className="text-[#071E3D]">{(backupSummary.sizeBytes / 1024).toFixed(1)} KB</strong>
                 </div>
               )}
             </div>
@@ -737,9 +737,9 @@ export function SettingsPage() {
                   { label: 'Users', value: backupSummary.counts.users },
                   { label: 'Audit Logs', value: backupSummary.counts.audit_logs },
                 ].map((item) => (
-                  <div key={item.label} className="border border-slate-200 rounded-md p-3 bg-slate-50">
+                  <div key={item.label} className="border border-slate-100 rounded-2xl p-3.5 bg-[#F5F8FC]">
                     <span className="block text-xs text-slate-500">{item.label}</span>
-                    <span className="mt-1 block text-lg font-bold font-mono tabular-nums text-[#0F2342]">
+                    <span className="mt-1 block text-lg font-bold font-mono tabular-nums text-[#0B4A99]">
                       {item.value}
                     </span>
                   </div>
@@ -748,10 +748,10 @@ export function SettingsPage() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="border border-slate-200 rounded-md p-4 flex flex-col justify-between gap-4">
+              <div className="border border-slate-200/80 rounded-2xl p-5 flex flex-col justify-between gap-4 bg-[#FAFBFD]">
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900">JSON Full Archive (.json)</h4>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <h4 className="text-sm font-bold text-[#071E3D]">JSON Full Archive (.json)</h4>
+                  <p className="text-xs text-slate-500 mt-1">
                     Recommended for easy backup and one-click restore directly inside the system. Human-readable and portable.
                   </p>
                 </div>
@@ -759,17 +759,17 @@ export function SettingsPage() {
                   type="button"
                   disabled={downloadingBackup !== null}
                   onClick={() => handleDownloadBackup('json')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>{downloadingBackup === 'json' ? 'Preparing JSON...' : 'Download JSON Backup'}</span>
                 </button>
               </div>
 
-              <div className="border border-slate-200 rounded-md p-4 flex flex-col justify-between gap-4">
+              <div className="border border-slate-200/80 rounded-2xl p-5 flex flex-col justify-between gap-4 bg-[#FAFBFD]">
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900">SQLite Database Snapshot (.db)</h4>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <h4 className="text-sm font-bold text-[#071E3D]">SQLite Database Snapshot (.db)</h4>
+                  <p className="text-xs text-slate-500 mt-1">
                     Creates a consistent binary snapshot of the live SQLite database file for offline archival or server migration.
                   </p>
                 </div>
@@ -777,7 +777,7 @@ export function SettingsPage() {
                   type="button"
                   disabled={downloadingBackup !== null}
                   onClick={() => handleDownloadBackup('sqlite')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl disabled:opacity-50 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>{downloadingBackup === 'sqlite' ? 'Creating Snapshot...' : 'Download SQLite (.db)'}</span>
@@ -786,21 +786,21 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <div className="app-card p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-md bg-amber-50 text-amber-700 shrink-0">
-                  <RotateCcw className="w-5 h-5" />
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl app-icon-amber flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900">Restore from JSON Backup</h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <h3 className="text-base font-bold text-[#071E3D]">Restore from JSON Backup</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Upload a previously exported <span className="font-mono">.json</span> backup file to restore your company data. Restoring replaces current records atomically.
                   </p>
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md cursor-pointer shrink-0 whitespace-nowrap">
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer shrink-0 whitespace-nowrap">
                 <Upload className="w-4 h-4" />
                 <span>Select .json Backup File</span>
                 <input type="file" accept=".json,application/json" onChange={handleSelectRestoreFile} className="hidden" />
@@ -812,9 +812,9 @@ export function SettingsPage() {
 
       {/* TAB 4: AUDIT LOGS */}
       {tab === 'audit' && (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200">
-            <h3 className="text-base font-semibold text-slate-900">System Audit Trail</h3>
+        <div className="app-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-100">
+            <h3 className="text-base font-bold text-[#071E3D]">System Audit Trail</h3>
             <p className="text-xs text-slate-500">
               Immutable record of created, updated, imported, and deleted projects, expenses, purchases, and users.
             </p>
@@ -822,7 +822,7 @@ export function SettingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <tr className="bg-[#F5F8FC] border-b border-slate-100 text-slate-500 font-semibold">
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">User</th>
                   <th className="py-3 px-4">Action</th>
@@ -830,20 +830,20 @@ export function SettingsPage() {
                   <th className="py-3 px-4">Summary</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-100">
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50">
-                    <td className="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">{log.created_at}</td>
-                    <td className="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">{log.user_name}</td>
+                  <tr key={log.id} className="hover:bg-[#F8FAFD] transition-colors">
+                    <td className="py-2.5 px-4 font-mono text-slate-500 whitespace-nowrap">{log.created_at}</td>
+                    <td className="py-2.5 px-4 font-medium text-[#071E3D] whitespace-nowrap">{log.user_name}</td>
                     <td className="py-2.5 px-4 font-mono font-semibold whitespace-nowrap">
                       <span
-                        className={
+                        className={`px-2 py-0.5 rounded-full ${
                           log.action === 'DELETE'
-                            ? 'text-red-700'
+                            ? 'text-red-700 bg-red-50'
                             : log.action === 'UPDATE'
-                            ? 'text-amber-700'
-                            : 'text-emerald-700'
-                        }
+                            ? 'text-amber-700 bg-amber-50'
+                            : 'text-emerald-700 bg-emerald-50'
+                        }`}
                       >
                         {log.action}
                       </span>
@@ -860,17 +860,17 @@ export function SettingsPage() {
 
       {/* User Create / Edit Modal */}
       {userModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#041D3D]/55 backdrop-blur-[1px] overflow-y-auto overscroll-contain p-3 sm:p-4">
           <div className="min-h-full flex items-end sm:items-center justify-center">
-            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
-              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-                <h3 className="text-base font-semibold text-slate-900">
+            <div className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-2xl shadow-[0_24px_50px_rgba(4,29,61,0.22)] flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 className="text-base font-bold text-[#071E3D]">
                   {editingUser ? `Edit User — ${editingUser.full_name}` : 'Create Staff Account'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setUserModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1"
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -886,7 +886,7 @@ export function SettingsPage() {
                         required
                         value={userForm.full_name}
                         onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -896,7 +896,7 @@ export function SettingsPage() {
                         required
                         value={userForm.username}
                         onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -906,7 +906,7 @@ export function SettingsPage() {
                         required
                         value={userForm.email}
                         onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     {!editingUser && (
@@ -918,7 +918,7 @@ export function SettingsPage() {
                           minLength={6}
                           value={userForm.password}
                           onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                          className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                         />
                       </div>
                     )}
@@ -930,7 +930,7 @@ export function SettingsPage() {
                       <select
                         value={userForm.role}
                         onChange={(e) => setUserForm({ ...userForm, role: e.target.value as 'admin' | 'accountant' })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         <option value="accountant">Accountant / Expense Entry</option>
                         <option value="admin">Administrator</option>
@@ -942,7 +942,7 @@ export function SettingsPage() {
                           type="checkbox"
                           checked={userForm.is_active}
                           onChange={(e) => setUserForm({ ...userForm, is_active: e.target.checked })}
-                          className="rounded border-slate-300 text-[#0F2342]"
+                          className="rounded border-slate-300 text-[#0B4A99]"
                         />
                         <span>Account Active</span>
                       </label>
@@ -950,7 +950,7 @@ export function SettingsPage() {
                   </div>
 
                   {userForm.role === 'accountant' && (
-                    <div className="border-t border-slate-200 pt-4 space-y-4">
+                    <div className="border-t border-slate-100 pt-4 space-y-4">
                       <div>
                         <p className="text-xs font-semibold text-slate-700 mb-2">Permitted System Modules</p>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -965,7 +965,7 @@ export function SettingsPage() {
                                     permissions: { ...userForm.permissions, [perm.key]: e.target.checked },
                                   })
                                 }
-                                className="rounded border-slate-300 text-[#0F2342]"
+                                className="rounded border-slate-300 text-[#0B4A99]"
                               />
                               <span>{perm.label}</span>
                             </label>
@@ -1008,7 +1008,7 @@ export function SettingsPage() {
                         </div>
 
                         {userForm.permissions.allowedProjectIds !== 'all' && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto border border-slate-200 rounded-md p-3 bg-slate-50">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-[#F5F8FC]">
                             {projects.map((p) => (
                               <label key={p.id} className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                                 <input
@@ -1019,7 +1019,7 @@ export function SettingsPage() {
                                   }
                                   onChange={() => toggleProjectScope(p.id)}
                                 />
-                                <span className="font-mono font-semibold text-[#0F2342]">{p.project_code}</span>
+                                <span className="font-mono font-semibold text-[#0B4A99]">{p.project_code}</span>
                                 <span className="truncate">{p.project_name}</span>
                               </label>
                             ))}
@@ -1030,18 +1030,18 @@ export function SettingsPage() {
                   )}
                 </div>
 
-                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-[#F5F8FC] flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setUserModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingUser}
-                    className="px-5 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md disabled:opacity-50"
+                    className="px-5 py-2 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
                   >
                     {savingUser ? 'Saving...' : editingUser ? 'Save Changes' : 'Create User'}
                   </button>
@@ -1054,10 +1054,10 @@ export function SettingsPage() {
 
       {/* Change Password Modal */}
       {passwordTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#041D3D]/55 backdrop-blur-[1px] overflow-y-auto overscroll-contain p-3 sm:p-4">
           <div className="min-h-full flex items-end sm:items-center justify-center">
-            <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl p-5 sm:p-6 max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
-              <h3 className="text-base font-semibold text-slate-900 mb-1">
+            <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl shadow-[0_24px_50px_rgba(4,29,61,0.22)] p-5 sm:p-6 max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+              <h3 className="text-base font-bold text-[#071E3D] mb-1">
                 Change Password — {passwordTarget.full_name}
               </h3>
               <p className="text-xs text-slate-500 mb-4">Minimum 6 characters required.</p>
@@ -1069,20 +1069,20 @@ export function SettingsPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Enter new password"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                 />
                 <div className="flex justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setPasswordTarget(null)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md"
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingPassword}
-                    className="px-4 py-2 text-sm font-medium text-white bg-[#0F2342] rounded-md disabled:opacity-50"
+                    className="px-4 py-2 text-sm font-semibold text-white app-btn-gradient rounded-xl disabled:opacity-50 cursor-pointer"
                   >
                     {savingPassword ? 'Updating...' : 'Update Password'}
                   </button>

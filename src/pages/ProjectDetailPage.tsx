@@ -1,31 +1,37 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, FileSpreadsheet, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Briefcase, FileSpreadsheet, Paperclip, Pencil, Plus, Trash2, TrendingDown, TrendingUp, Wallet, X } from 'lucide-react';
 import { api, extractApiError } from '../services/api.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
+import { ProjectDocumentsSection } from '../components/ProjectDocumentsSection.tsx';
 import { convertShToUsd, formatCurrency, formatDisplayDate, formatShilling, formatUsd, todayIsoDate } from '../utils/format.ts';
-import type { Expense, Project, ProjectRevenue, Purchase, TransactionCurrency } from '../types/index.ts';
+import type { Expense, Project, ProjectDocument, ProjectRevenue, Purchase, TransactionCurrency } from '../types/index.ts';
 
 interface ProjectDetailResponse {
   project: Project;
   expenses: Expense[];
   purchases: Purchase[];
   revenues: ProjectRevenue[];
+  documents?: ProjectDocument[];
 }
 
 const PAYMENT_METHODS = ['Bank Transfer', 'Cash', 'Cheque', 'Mobile Money'];
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { company, hasPermission } = useAuth();
   const { showSuccess, showError } = useToast();
   const symbol = company?.currency_symbol || '$';
   const exchangeRate = Number(company?.exchange_rate || 8500);
 
+  const initialTab = searchParams.get('tab');
   const [detail, setDetail] = useState<ProjectDetailResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<'revenues' | 'expenses' | 'purchases'>('revenues');
+  const [activeTab, setActiveTab] = useState<'revenues' | 'expenses' | 'purchases' | 'documents'>(
+    initialTab === 'documents' || initialTab === 'expenses' || initialTab === 'purchases' ? initialTab : 'revenues'
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -133,21 +139,26 @@ export function ProjectDetailPage() {
   };
 
   if (loading && !detail) {
-    return <div className="h-64 bg-white border border-slate-200 rounded-lg animate-pulse" />;
+    return <div className="h-64 app-card animate-pulse" />;
   }
 
   if (error || !detail) {
     return (
-      <div className="bg-white border border-red-200 rounded-lg p-6">
+      <div className="app-card border border-red-200 p-6">
         <p className="text-sm text-red-700">{error || 'Project not found.'}</p>
-        <Link to="/projects" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0F2342] hover:underline">
+        <Link to="/projects" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B4A99] hover:underline">
           <ArrowLeft className="w-4 h-4" /> Back to Projects
         </Link>
       </div>
     );
   }
 
-  const { project, expenses, purchases, revenues } = detail;
+  const { project, expenses, purchases, revenues, documents = [] } = detail;
+
+  const switchTab = (tab: 'revenues' | 'expenses' | 'purchases' | 'documents') => {
+    setActiveTab(tab);
+    setSearchParams(tab === 'revenues' ? {} : { tab }, { replace: true });
+  };
   const enteredRevAmount = Number(revForm.amount || 0);
   const previewRevUsd =
     revForm.currency === 'SH.'
@@ -158,19 +169,19 @@ export function ProjectDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <Link to="/projects" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-[#0F2342] mb-2">
+          <Link to="/projects" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#0B4A99] mb-2">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Projects
           </Link>
-          <h2 className="text-xl font-bold text-slate-900">
-            <span className="font-mono text-[#0F2342] mr-2">{project.project_code}</span>
+          <h2 className="text-xl font-bold text-[#071E3D]">
+            <span className="font-mono text-[#0B4A99] mr-2">{project.project_code}</span>
             {project.project_name}
           </h2>
-          <p className="text-sm text-slate-600 mt-0.5">
+          <p className="text-sm text-slate-500 mt-0.5">
             {project.client_name} · {project.location} · {formatDisplayDate(project.start_date)} –{' '}
             {formatDisplayDate(project.expected_completion_date)} ·{' '}
-            <span className="font-semibold text-slate-800">{project.status}</span>
+            <span className="font-semibold text-[#071E3D]">{project.status}</span>
             {!project.is_approved_contract && (
-              <span className="ml-2 text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+              <span className="ml-2 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
                 Unapproved Contract (Revenue = $0.00)
               </span>
             )}
@@ -181,7 +192,7 @@ export function ProjectDetailPage() {
           <button
             type="button"
             onClick={openNewRevenue}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Record Revenue</span>
@@ -189,7 +200,7 @@ export function ProjectDetailPage() {
           {hasPermission('quotations') && (
             <Link
               to={`/quotations/${project.id}`}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F2342] hover:bg-[#17335e] rounded-md transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white app-btn-gradient rounded-xl whitespace-nowrap"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Open Live Quotation</span>
@@ -200,105 +211,133 @@ export function ProjectDetailPage() {
 
       {/* Project Financial & Profit/Loss Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 border-t-4 border-t-[#0F2342] rounded-lg p-4">
-          <p className="text-xs font-medium text-slate-500">Contract Amount</p>
-          <p className="mt-1.5 text-lg font-bold text-[#0F2342] font-mono tabular-nums">
-            {formatCurrency(project.contract_amount, symbol)}
-          </p>
-          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Project Budget: {formatCurrency(project.project_budget, symbol)}
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 border-t-4 border-t-rose-500 rounded-lg p-4">
-          <p className="text-xs font-medium text-slate-500">Total Project Cost</p>
-          <p className="mt-1.5 text-lg font-bold text-rose-700 font-mono tabular-nums">
-            {formatCurrency(project.total_project_cost, symbol)}
-          </p>
-          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Exp: {formatCurrency(project.total_expenses, symbol)} · Pur: {formatCurrency(project.total_purchases, symbol)}
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 border-t-4 border-t-blue-600 rounded-lg p-4">
-          <p className="text-xs font-medium text-slate-500">Remaining Budget</p>
-          <p className={`mt-1.5 text-lg font-bold font-mono tabular-nums ${project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-700'}`}>
-            {formatCurrency(project.remaining_budget, symbol)}
-          </p>
-          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Budget: {formatCurrency(project.project_budget, symbol)} − Cost: {formatCurrency(project.total_project_cost, symbol)}
-          </p>
-        </div>
-
-        <div
-          className={`bg-white border border-slate-200 border-t-4 ${
-            !project.has_financial_data
-              ? 'border-t-slate-400'
-              : project.profit_loss >= 0
-              ? 'border-t-emerald-600'
-              : 'border-t-red-600'
-          } rounded-lg p-4`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-slate-500">Profit / Loss</p>
-            {!project.has_financial_data && (
-              <span className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
-                No data
-              </span>
-            )}
+        <div className="app-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl app-icon-blue flex items-center justify-center shrink-0">
+            <Briefcase className="w-5 h-5 text-white" />
           </div>
-          <p
-            className={`mt-1.5 text-lg font-bold font-mono tabular-nums ${
-              !project.has_financial_data
-                ? 'text-slate-600'
-                : project.profit_loss >= 0
-                ? 'text-emerald-600'
-                : 'text-red-700'
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500">Contract Amount</p>
+            <p className="mt-0.5 text-lg font-bold text-[#071E3D] font-mono tabular-nums truncate">
+              {formatCurrency(project.contract_amount, symbol)}
+            </p>
+            <p className="text-[11px] text-slate-500 font-mono tabular-nums mt-0.5 truncate">
+              Budget: {formatCurrency(project.project_budget, symbol)}
+            </p>
+          </div>
+        </div>
+
+        <div className="app-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl app-icon-rose flex items-center justify-center shrink-0">
+            <TrendingDown className="w-5 h-5 text-white" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500">Total Project Cost</p>
+            <p className="mt-0.5 text-lg font-bold text-rose-600 font-mono tabular-nums truncate">
+              {formatCurrency(project.total_project_cost, symbol)}
+            </p>
+            <p className="text-[11px] text-slate-500 font-mono tabular-nums mt-0.5 truncate">
+              Exp: {formatCurrency(project.total_expenses, symbol)} · Pur: {formatCurrency(project.total_purchases, symbol)}
+            </p>
+          </div>
+        </div>
+
+        <div className="app-card p-5 flex items-center gap-4">
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+              project.remaining_budget >= 0 ? 'app-icon-emerald' : 'app-icon-amber'
             }`}
           >
-            {formatCurrency(project.has_financial_data ? project.profit_loss : 0, symbol)}
-          </p>
-          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1">
-            Contract − Total Project Cost
-          </p>
+            <Wallet className="w-5 h-5 text-white" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500">Remaining Budget</p>
+            <p
+              className={`mt-0.5 text-lg font-bold font-mono tabular-nums truncate ${
+                project.remaining_budget >= 0 ? 'text-emerald-600' : 'text-red-600'
+              }`}
+            >
+              {formatCurrency(project.remaining_budget, symbol)}
+            </p>
+            <p className="text-[11px] text-slate-500 font-mono tabular-nums mt-0.5 truncate">
+              Budget − Total Cost
+            </p>
+          </div>
+        </div>
+
+        <div className="app-card p-5 flex items-center gap-4">
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+              !project.has_financial_data
+                ? 'app-icon-navy'
+                : project.profit_loss >= 0
+                ? 'app-icon-teal'
+                : 'app-icon-rose'
+            }`}
+          >
+            <TrendingUp className="w-5 h-5 text-white" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-500">Profit / Loss</p>
+              {!project.has_financial_data && (
+                <span className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full">
+                  No data
+                </span>
+              )}
+            </div>
+            <p
+              className={`mt-0.5 text-lg font-bold font-mono tabular-nums truncate ${
+                !project.has_financial_data
+                  ? 'text-slate-600'
+                  : project.profit_loss >= 0
+                  ? 'text-emerald-600'
+                  : 'text-red-600'
+              }`}
+            >
+              {formatCurrency(project.has_financial_data ? project.profit_loss : 0, symbol)}
+            </p>
+            <p className="text-[11px] text-slate-500 font-mono tabular-nums mt-0.5 truncate">
+              Contract − Total Project Cost
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Scope & Exact Financial Breakdown Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700 space-y-2">
+        <div className="lg:col-span-2 app-card p-5 text-sm text-slate-700 space-y-2">
           <div>
-            <span className="font-semibold text-slate-900 mr-2">Scope:</span>
+            <span className="font-semibold text-[#071E3D] mr-2">Scope:</span>
             {project.description || 'No project scope description recorded.'}
           </div>
-          <div className="text-xs text-slate-500 font-mono pt-2 border-t border-slate-100 flex flex-wrap gap-x-6 gap-y-1">
+          <div className="text-xs text-slate-500 font-mono pt-2.5 border-t border-slate-100 flex flex-wrap gap-x-6 gap-y-1">
             <span>Recognized Revenue: <strong className="text-emerald-700">{formatCurrency(project.recognized_revenue, symbol)}</strong></span>
             <span>Pending Revenue: <strong className="text-amber-700">{formatCurrency(project.pending_revenue ?? 0, symbol)}</strong></span>
           </div>
         </div>
 
-        <div className="bg-slate-50/70 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
+        <div className="app-card p-5 space-y-2 text-xs bg-[#F8FAFC]">
           <div className="flex justify-between gap-4">
             <span className="text-slate-600">Total Expenses (USD)</span>
-            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+            <span className="font-mono font-semibold text-[#071E3D] tabular-nums">
               {formatUsd(project.total_expenses)}
             </span>
           </div>
           <div className="flex justify-between gap-4">
             <span className="text-slate-600">Total Purchases (USD)</span>
-            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+            <span className="font-mono font-semibold text-[#071E3D] tabular-nums">
               {formatUsd(project.total_purchases)}
             </span>
           </div>
-          <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
-            <span className="font-bold text-slate-900">Total Project Cost (USD)</span>
-            <span className="font-mono font-bold text-slate-900 tabular-nums">
+          <div className="flex justify-between gap-4 pt-2 border-t border-slate-200/80">
+            <span className="font-bold text-[#071E3D]">Total Project Cost (USD)</span>
+            <span className="font-mono font-bold text-[#071E3D] tabular-nums">
               {formatUsd(project.total_project_cost)}
             </span>
           </div>
           <div className="flex justify-between gap-4">
             <span className="text-slate-600">Contract Amount (USD)</span>
-            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+            <span className="font-mono font-semibold text-[#071E3D] tabular-nums">
               {formatUsd(project.contract_amount)}
             </span>
           </div>
@@ -312,8 +351,8 @@ export function ProjectDetailPage() {
               {formatUsd(project.remaining_budget)}
             </span>
           </div>
-          <div className="flex justify-between gap-4 pt-2 border-t border-slate-200 text-[13px]">
-            <span className="font-bold text-slate-900">Profit / Loss (USD)</span>
+          <div className="flex justify-between gap-4 pt-2 border-t border-slate-200/80 text-[13px]">
+            <span className="font-bold text-[#071E3D]">Profit / Loss (USD)</span>
             <span
               className={`font-mono font-bold tabular-nums ${
                 !project.has_financial_data
@@ -330,23 +369,23 @@ export function ProjectDetailPage() {
       </div>
 
       {/* Linked Activity Tabs */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md overflow-x-auto max-w-full">
+      <div className="app-card overflow-hidden">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl overflow-x-auto max-w-full">
             <button
               type="button"
-              onClick={() => setActiveTab('revenues')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                activeTab === 'revenues' ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              onClick={() => switchTab('revenues')}
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'revenues' ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
               }`}
             >
               Recognized Revenue ({revenues.length})
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('expenses')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                activeTab === 'expenses' ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              onClick={() => switchTab('expenses')}
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'expenses' ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
               }`}
             >
               Expenses ({expenses.length})
@@ -354,14 +393,24 @@ export function ProjectDetailPage() {
             {hasPermission('purchases') && (
               <button
                 type="button"
-                onClick={() => setActiveTab('purchases')}
-                className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                  activeTab === 'purchases' ? 'bg-white text-[#0F2342] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                onClick={() => switchTab('purchases')}
+                className={`px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'purchases' ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
                 }`}
               >
                 Purchases ({purchases.length})
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => switchTab('documents')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'documents' ? 'bg-white text-[#0B4A99] font-semibold shadow-sm' : 'text-slate-600 font-medium hover:text-[#071E3D]'
+              }`}
+            >
+              <Paperclip className="w-3.5 h-3.5" />
+              <span>Documents ({documents.length})</span>
+            </button>
           </div>
         </div>
 
@@ -369,7 +418,7 @@ export function ProjectDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Description / Milestone</th>
                   <th className="py-3 px-4">Status</th>
@@ -381,7 +430,7 @@ export function ProjectDetailPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {revenues.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-slate-500">
@@ -394,7 +443,7 @@ export function ProjectDetailPage() {
                   </tr>
                 ) : (
                   revenues.map((rev) => (
-                    <tr key={rev.id} className="hover:bg-slate-50">
+                    <tr key={rev.id} className="hover:bg-[#F8FAFD] transition-colors">
                       <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                         {formatDisplayDate(rev.revenue_date)}
                       </td>
@@ -430,7 +479,7 @@ export function ProjectDetailPage() {
                           <button
                             type="button"
                             onClick={() => openEditRevenue(rev)}
-                            className="p-1.5 text-slate-600 hover:text-[#0F2342] rounded hover:bg-slate-100"
+                            className="p-1.5 text-slate-600 hover:text-[#0B4A99] rounded-lg hover:bg-blue-50"
                             title="Edit Revenue Entry"
                           >
                             <Pencil className="w-4 h-4" />
@@ -438,7 +487,7 @@ export function ProjectDetailPage() {
                           <button
                             type="button"
                             onClick={() => setDeleteRevTarget(rev)}
-                            className="p-1.5 text-slate-500 hover:text-red-700 rounded hover:bg-red-50"
+                            className="p-1.5 text-slate-500 hover:text-red-700 rounded-lg hover:bg-red-50"
                             title="Delete Revenue Entry"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -455,7 +504,7 @@ export function ProjectDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Expense Type</th>
                   <th className="py-3 px-4">Description</th>
@@ -466,7 +515,7 @@ export function ProjectDetailPage() {
                   <th className="py-3 px-4 text-right">Total (USD)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {expenses.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-500">
@@ -475,7 +524,7 @@ export function ProjectDetailPage() {
                   </tr>
                 ) : (
                   expenses.map((exp) => (
-                    <tr key={exp.id} className="hover:bg-slate-50">
+                    <tr key={exp.id} className="hover:bg-[#F8FAFD] transition-colors">
                       <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                         {formatDisplayDate(exp.expense_date)}
                       </td>
@@ -502,11 +551,18 @@ export function ProjectDetailPage() {
               </tbody>
             </table>
           </div>
+        ) : activeTab === 'documents' ? (
+          <ProjectDocumentsSection
+            projectId={project.id}
+            projectCode={project.project_code}
+            documents={documents}
+            onRefresh={loadDetail}
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="bg-[#F5F8FC] border-b border-slate-100 text-xs font-semibold text-slate-500">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Supplier</th>
                   <th className="py-3 px-4">Item</th>
@@ -517,7 +573,7 @@ export function ProjectDetailPage() {
                   <th className="py-3 px-4">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {purchases.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-500">
@@ -526,7 +582,7 @@ export function ProjectDetailPage() {
                   </tr>
                 ) : (
                   purchases.map((pu) => (
-                    <tr key={pu.id} className="hover:bg-slate-50">
+                    <tr key={pu.id} className="hover:bg-[#F8FAFD] transition-colors">
                       <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                         {formatDisplayDate(pu.purchase_date)}
                       </td>
@@ -556,17 +612,17 @@ export function ProjectDetailPage() {
 
       {/* Record / Edit Revenue Modal */}
       {revModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#041D3D]/55 backdrop-blur-[1px] overflow-y-auto overscroll-contain p-3 sm:p-4">
           <div className="min-h-full flex items-end sm:items-center justify-center">
-            <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
-              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
-                <h3 className="text-base font-semibold text-slate-900">
+            <div className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl shadow-[0_24px_50px_rgba(4,29,61,0.22)] flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden">
+              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+                <h3 className="text-base font-bold text-[#071E3D]">
                   {editingRev ? 'Edit Revenue Receipt' : `Record Revenue — ${project.project_code}`}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setRevModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1"
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -575,7 +631,7 @@ export function ProjectDetailPage() {
               <form onSubmit={handleSaveRevenue} className="flex flex-col flex-1 min-h-0">
                 <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 overscroll-contain">
                   {!project.is_approved_contract && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-md px-3 py-2 text-xs text-amber-800">
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-800">
                       Note: Project status is currently <strong>{project.status}</strong>. Revenue is only recognized in P&amp;L when project status is Active, On Hold, or Completed.
                     </div>
                   )}
@@ -588,7 +644,7 @@ export function ProjectDetailPage() {
                         required
                         value={revForm.revenue_date}
                         onChange={(e) => setRevForm({ ...revForm, revenue_date: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                     <div>
@@ -596,7 +652,7 @@ export function ProjectDetailPage() {
                       <select
                         value={revForm.status}
                         onChange={(e) => setRevForm({ ...revForm, status: e.target.value as 'Recognized' | 'Pending' })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         <option value="Recognized">Recognized (Earned Revenue)</option>
                         <option value="Pending">Pending / Unapproved</option>
@@ -612,7 +668,7 @@ export function ProjectDetailPage() {
                       value={revForm.description}
                       onChange={(e) => setRevForm({ ...revForm, description: e.target.value })}
                       placeholder="e.g., Milestone 1 Progress Payment — Slab Completion"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                     />
                   </div>
 
@@ -622,7 +678,7 @@ export function ProjectDetailPage() {
                       <select
                         value={revForm.currency}
                         onChange={(e) => setRevForm({ ...revForm, currency: e.target.value as TransactionCurrency })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         <option value="USD">USD ($) — US Dollar</option>
                         <option value="SH.">SH. — Somaliland Shilling</option>
@@ -639,13 +695,13 @@ export function ProjectDetailPage() {
                         step="0.01"
                         value={revForm.amount}
                         onChange={(e) => setRevForm({ ...revForm, amount: e.target.value })}
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
 
                   {revForm.currency === 'SH.' && (
-                    <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-700 font-mono">
+                    <div className="bg-[#F5F8FC] border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 font-mono">
                       USD Equivalent: <strong className="text-emerald-700">{formatUsd(previewRevUsd)}</strong> (Rate: 1 USD ={' '}
                       {exchangeRate.toLocaleString('en-US')} SH.)
                     </div>
@@ -657,7 +713,7 @@ export function ProjectDetailPage() {
                       <select
                         value={revForm.payment_method}
                         onChange={(e) => setRevForm({ ...revForm, payment_method: e.target.value })}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       >
                         {PAYMENT_METHODS.map((m) => (
                           <option key={m} value={m}>
@@ -673,7 +729,7 @@ export function ProjectDetailPage() {
                         value={revForm.reference_number}
                         onChange={(e) => setRevForm({ ...revForm, reference_number: e.target.value })}
                         placeholder="REV-2026-001"
-                        className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                        className="w-full px-3 py-2 text-sm font-mono border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                       />
                     </div>
                   </div>
@@ -684,23 +740,23 @@ export function ProjectDetailPage() {
                       rows={2}
                       value={revForm.notes}
                       onChange={(e) => setRevForm({ ...revForm, notes: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 bg-[#F8FAFC] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F8FF4]/25 focus:border-[#0F8FF4]"
                     />
                   </div>
                 </div>
 
-                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-[#F5F8FC] flex items-center justify-end gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setRevModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingRev}
-                    className="px-5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-md disabled:opacity-50"
+                    className="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl disabled:opacity-50 cursor-pointer"
                   >
                     {savingRev ? 'Saving...' : editingRev ? 'Update Revenue' : 'Save Revenue'}
                   </button>
